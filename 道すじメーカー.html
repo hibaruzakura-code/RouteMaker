@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>道すじメーカー Route Maker｜地点の一覧から KML を作る</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23fff%22/%3E%3Crect x=%22.75%22 y=%22.75%22 width=%2262.5%22 height=%2262.5%22 rx=%2213.5%22 fill=%22none%22 stroke=%22%23ddd%22/%3E%3Cpath d=%22M14 54C26 54 24 44 32 44S44 40 52 40%22 fill=%22none%22 stroke=%22%239aa3b2%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-dasharray=%221 6%22/%3E%3Cpath d=%22M14 54c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z%22 fill=%22%23d93025%22/%3E%3Ccircle cx=%2214%22 cy=%2238.1%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Cpath d=%22M32 46c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z%22 fill=%22%231e6fd9%22/%3E%3Ccircle cx=%2232%22 cy=%2230.1%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Cpath d=%22M50 42c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z%22 fill=%22%232e7d32%22/%3E%3Ccircle cx=%2250%22 cy=%2226.1%22 r=%223.4%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#5c6577;--line:#dde1e8;--accent:#b4534d;--accent-ink:#fff;--ok:#2e7d32;--ok-ink:#fff;--in:#1f5fbf;--in-ink:#fff;--warn:#b26a00}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--ink:#e8ebf0;--mute:#9aa3b2;--line:#2f3642;--accent:#d9726c;--accent-ink:#1a0a0a;--ok:#66bb6a;--ok-ink:#06200a;--in:#6aa6f5;--in-ink:#08121f;--warn:#ffb74d}}
+*{box-sizing:border-box}
+select{background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--mute)!important;font-weight:600;cursor:pointer}
+select option{background:var(--card);color:var(--ink)}
+input[type=text],textarea{border-color:var(--mute)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+main{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.45rem;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1 .logo{display:inline-flex}
+h1 .en{font-size:.95rem;font-weight:600;color:var(--mute);letter-spacing:.02em}
+h1 .sub{font-size:.9rem;font-weight:400;color:var(--mute)}
+h2.h{font-size:1rem;margin:0 0 10px;color:var(--ink)}
+.lead{color:var(--mute);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+textarea,input[type=text],select{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:150px;resize:vertical}
+.hint{color:var(--mute);font-size:.88rem;margin:8px 0 0}
+.btnlink{display:inline-block;padding:8px 14px;border:1px solid #bbb;border-radius:8px;text-decoration:none;color:inherit;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:0}
+.check input{width:auto}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px}
+input[type=file]{font:inherit;max-width:100%;color:var(--mute)}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;background:var(--in);color:var(--in-ink);border:1px solid var(--in);border-radius:8px;padding:10px 20px;margin-right:12px}
+input[type=file]::file-selector-button:hover{filter:brightness(1.08)}
+button.dl{background:var(--ok);color:var(--ok-ink);border-color:var(--ok);font-weight:700;padding:10px 22px}
+button.dlo{border:2px solid var(--ok);color:var(--ok);font-weight:700}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;padding:10px 22px}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#status{min-height:1.7em;margin:4px 0 12px}
+.err{color:var(--accent)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;white-space:nowrap}
+.small{font-size:.8rem;color:var(--mute);word-break:break-all}
+.num{white-space:nowrap}
+a.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:inherit}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.qhead{margin:0 0 4px;font-weight:700}
+.qtitle{margin:12px 0 2px;font-size:.85rem;font-weight:700;color:var(--mute)}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.qlabel{flex:1;min-width:0}
+.sm{padding:4px 10px!important;font-size:.88rem;white-space:nowrap}
+.ver{margin:0;color:var(--mute);font-size:.82rem;line-height:1.2;text-align:right;opacity:.85}
+.howto{margin:6px 0 10px;padding-left:1.3em}.howto li{margin:2px 0}
+.fold>summary,.bigsum{cursor:pointer;font-weight:700;font-size:1rem;color:var(--ink);background:rgba(127,127,127,.12);border:1px solid var(--mute);border-radius:8px;padding:8px 12px;margin:8px 0;list-style:none}
+.bigsum{font-size:1.05rem;margin:14px 0 8px}
+.fold>summary::-webkit-details-marker,.bigsum::-webkit-details-marker{display:none}
+.fold>summary::before,.bigsum::before{content:'▶ ';font-size:.8em;color:var(--in)}
+.fold[open]>summary::before,#setbox[open]>.bigsum::before{content:'▼ '}
+.fold>summary:hover,.bigsum:hover{background:rgba(106,166,245,.2)}
+#pts{min-height:260px;font-size:1.05rem;line-height:1.6;border:3px solid var(--in);border-radius:10px;background:rgba(127,127,127,.08);padding:12px}
+#pts:focus{outline:3px solid var(--in);outline-offset:2px}
+label[for=pts]{font-weight:700;font-size:1.1rem}
+.laybox{border:3px solid var(--in);border-radius:12px;padding:10px 12px 12px;margin:8px 0 14px;background:rgba(106,166,245,.10)}
+.laybox .lbt{font-weight:700;font-size:1.05rem;margin:0 0 4px}
+.laybox .lbs{font-size:.9rem;color:var(--mute);margin:0 0 6px}
+.laybox label{font-weight:700;font-size:1.02rem}
+.laybox select{border:2px solid var(--in);font-weight:700}
+button.cpy{background:#e8710a;color:#fff;border:2px solid #e8710a;font-weight:700;font-size:1.05rem;padding:12px 20px;border-radius:10px}
+button.cpy:hover{background:#c45e05;border-color:#c45e05}
+#aitheme{width:100%;min-height:90px;font-size:1.05rem;border:3px solid var(--in);border-radius:10px;background:rgba(127,127,127,.08);padding:12px}
+.aistep{font-weight:700;margin:12px 0 4px}
+.aiprompt{margin:6px 0 10px}.aiprompt textarea{width:100%;font-size:.85rem}
+.aiprompt>summary,.howtobox>summary,.impbox>summary{cursor:pointer;font-weight:700;font-size:.95rem;color:var(--ink);background:rgba(127,127,127,.12);border:1px solid var(--mute);border-radius:8px;padding:8px 12px;margin:8px 0;list-style:none}
+.aiprompt>summary::-webkit-details-marker,.howtobox>summary::-webkit-details-marker,.impbox>summary::-webkit-details-marker{display:none}
+.aiprompt>summary::before,.howtobox>summary::before,.impbox>summary::before{content:'▶ ';font-size:.8em;color:var(--in)}
+.aiprompt[open]>summary::before,.howtobox[open]>summary::before,.impbox[open]>summary::before{content:'▼ '}
+.aiprompt>summary:hover,.howtobox>summary:hover,.impbox>summary:hover{background:rgba(106,166,245,.2)}
+.hin{width:6.5em;font-size:.95rem;padding:4px 6px}
+.clr{border:2px solid var(--accent)!important;color:var(--accent)!important;font-weight:700}
+.chkbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.chkrow{display:grid;grid-template-columns:2.2em 1fr;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:.92em}.chkrow:first-of-type{border-top:0}.chkmark{font-weight:700;text-align:center}.chk-ok .chkmark{color:#4fa66a}.chk-warn .chkmark{color:#d9a21b}.chk-bad .chkmark{color:#e0675c}.chk-none .chkmark{color:#8a8f99}.chkrow a{margin-right:10px}
+.btnrow{align-items:center}.tmsel{margin:0}.tmsel select{margin:0;width:auto}
+.tmsel{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.9rem;white-space:nowrap}
+.sub2{font-size:.9rem;color:var(--mute);margin:0 0 6px}
+h1 .ver{margin-left:auto;font-weight:400;align-self:center;white-space:nowrap}
+@media (max-width:600px){
+main{padding:14px 10px 40px}
+section{padding:12px}
+.grid{grid-template-columns:1fr}
+textarea,input[type=text],select{font-size:16px;padding:10px}
+button,a.btn,.btnlink{min-height:44px}
+.row{flex-direction:column;align-items:stretch}.row>*{width:100%;text-align:center}
+button.main,button.dl,button.dlo{width:100%}
+#actions{flex-direction:column}#actions>button{width:100%}
+th,td{padding:6px 4px;font-size:.85rem}
+.qrow{flex-wrap:wrap}
+.tmsel{margin-left:0;white-space:normal}
+h1{flex-wrap:wrap}h1 .ver{margin-left:0;text-align:left;width:100%}
+pre,code{white-space:pre-wrap;word-break:break-all}
+}
+footer{color:var(--mute);font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1><span class="logo"><svg width="38" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fff"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="13.5" fill="none" stroke="#ddd"/><path d="M14 54C26 54 24 44 32 44S44 40 52 40" fill="none" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><path d="M14 54c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z" fill="#d93025"/><circle cx="14" cy="38.1" r="3.4" fill="#fff"/><path d="M32 46c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z" fill="#1e6fd9"/><circle cx="32" cy="30.1" r="3.4" fill="#fff"/><path d="M50 42c-8.28 -9.360000000000001 -10.08 -12.896 -10.08 -16.64a10.08 10.08 0 0 1 20.16 0c0 3.7439999999999998 -1.8 7.279999999999999 -10.08 16.64z" fill="#2e7d32"/><circle cx="50" cy="26.1" r="3.4" fill="#fff"/></svg></span>道すじメーカー <span class="en">Route Maker</span><span class="ver">Ver.1.5.47（2026-12-26） by Hibaruzakura</span></h1>
+<section class="strong" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0">
+<details class="howtobox"><summary>このアプリの強みと、向いている場面（開く／閉じる）</summary>
+<ol style="margin:0;padding-left:1.4em;font-size:.93rem;line-height:1.7">
+<li><b>座標のチェック</b>：Gemini などが出した座標が、地名と合っているかを、OpenStreetMap という別の出どころと見比べて、確かめられます。Google のデータが正確でも、AI が出した座標が、正確とは限りません。AI は、地図のデータを見ずに、座標を書くことがあるからです。ここで見るのは、どちらが正しいかではなく、大きなずれがないか、です。</li>
+<li><b>ルートの独自性</b>：道なりの線は、Google でも AI でもなく、OpenStreetMap の道路データから、計算します。別の出どころなので、Google マップのルートと見比べられます。</li>
+<li><b>作業の定型化</b>：同じ一覧からは、毎回、同じ形式の KML と、道なりの線ができます。AI に頼むと、同じデータでも、道なりの線になったり、直線だけになったりすることがありました。設定は次回も残ります。線の頂点が、Google Earth の上限（25万個）を超えそうなときは、間引いて、減らします。</li>
+<li><b>ファイルを外に出さない</b>：GPX や KML の取り込みは、ブラウザの中だけで行います。自分の記録を、AI にアップロードしたくないときに使えます。</li>
+</ol>
+<p style="margin:10px 0 4px;font-weight:700">このアプリが向いている人・場面</p>
+<ul style="margin:0;padding-left:1.4em;font-size:.93rem;line-height:1.7">
+<li>AI が出した座標が、正しいかどうかを、地図に出す前に、確かめたいとき。</li>
+<li>Google マップとは別の道（OpenStreetMap）で、ルートを見比べたいとき。</li>
+<li>ブログや連載記事で、散歩、史跡めぐり、旅行記、ウォーキングやランニングのコースなどを、毎回、同じ形式の地図で見せたいとき。</li>
+<li>お祭り、ウォークラリー、遠足、社内旅行など、イベントや行事の案内に、決まった形の地図を、用意したいとき。</li>
+<li>走った記録や、登山の記録（GPX）を、ウェブ版の Google Earth で見たいとき。取り込める形式の公式の一覧に、GPX がないので、KML にします。外に出さずに、変換できます。マイマップや Earth Pro では、GPX のまま開けるので、変換はいりません。</li>
+</ul>
+<p style="margin:10px 0 4px;font-weight:700">Gemini などの AI のほうが向いている人・場面</p>
+<ul style="margin:0;padding-left:1.4em;font-size:.93rem;line-height:1.7">
+<li>色の変更、ピンの移動や解説の追加など、細かい直しを、ひとつひとつ、言葉で、その場で頼みたいとき。</li>
+<li>旅行の計画全体（時刻、食事、宿泊、ナビ）を、相談しながら進めたいとき。</li>
+<li>設定を考えずに、とにかく、地図を作りたいとき。</li>
+<li>このアプリで作った KML に、細かい直しを足したいとき。たとえば、「この区間だけ、5 km ごとではなく 2.5 km ごとにマークして、色は白ではなく黄色にして、地名も付けて」のような頼みです。その KML を Gemini などに渡して、直してもらう使い方もあります。</li>
+</ul>
+</details>
+</section>
+<p class="lead">名前つきピンと道なりの線を KML に。地点の一覧から、Google Earth とマイマップで開ける KML ファイルと、Google マップの経路リンクを作ります。</p>
+
+<p class="hint" style="border:1px solid #e0b4b4;background:#fff6f6;border-radius:8px;padding:8px 10px"><b>この線と高さは、Google のデータではありません。</b>道なりの線は、OpenStreetMap という公開の地図データを、OSRM というサービスで計算したものです。高さは、このアプリで指定した数字です。Google Earth やマイマップは、できた KML を表示しているだけです。Google マップの経路とは、違う道になることがあります。</p>
+
+<section>
+  <label for="pts">地点の一覧（1行に1地点）</label>
+  <textarea id="pts" placeholder="東京駅&#10;名古屋駅&#10;京都駅"></textarea>
+  <p class="hint">1行に1地点です。「名前」だけ、「名前, 地名」、「名前, 緯度, 経度」で書けます。くわしい書き方は、下の「書き方の説明」を開いてください。入力した一覧は、このブラウザに、自動で保存されます（どこにも送りません）。</p>
+  <details class="howtobox">
+    <summary>書き方の説明（開く／閉じる）</summary>
+  <ul class="hint howto">
+    <li>書き方は3通りです。「名前」だけ、「名前, 地名」、「名前, 緯度, 経度」。</li>
+    <li>座標を入れなくても、うまくいくことは多いです。ただ、入れたほうが確実です。地名だけだと、同じ名前の別の場所と取り違えることがあります。</li>
+    <li>緯度と経度がわからないときは、調べてください。調べてもわからないときは、わかる範囲で、住所を詳しく（市区町村、番地まで）書きます。</li>
+    <li>山奥、砂漠、海の上など、地名や住所がない場所は、Google マップなどで調べて、緯度と経度で書きます。</li>
+    <li>同じ名前の場所が多そうな地点は、緯度と経度を入れてください。Google マップで地点を右クリックすると、座標が出ます。座標を入れた行は、地名を検索しないので、間違いません。</li>
+    <li>「名前, 地名」の地名が住所のときは、その住所で探します。「パリ」のような広い地域名のときは、名前と合わせて探します。</li>
+    <li>行頭に「☆」を付けた地点は、見どころです。ピンだけを立てて、線には入れません。</li>
+    <li>行頭に「◆」を付けた地点からは、線の色が変わります。「線の色分け」は、初期設定の「自動」のままで、「◆」があれば、区切りごとに色が変わります（「しない」を選ぶと、1色になります）。</li>
+    <li>行頭に「【食事】」「【宿】」のように種類を付けると、種類ごとにピンの色と形が変わります。「◆」「☆」と一緒に使えます（例: ◆【宿】ホテル…）。色と形は、下の「ピンの種類」で変えられます。</li>
+    <li>「Google マップですぐ開く」では、1つのリンクで指定できる地点は、最大10地点（出発地＋経由地8＋目的地）までです。それより多いときは、自動で、複数のリンクに分けます。</li>
+    <li>「簡単レイヤーと高さ」の設定で、KML をフォルダに分けられます（簡単レイヤー）。マイマップでは、フォルダがレイヤーになります（1つの地図に、10レイヤーまで）。</li>
+    <li>道なりの線が一部の区間で取れないときは、その区間だけ直線にして、紫で目立たせます（「線」の設定で、線を引かないこともできます）。ほかの区間は、道なりのままです。</li>
+    <li>「距離ごとの目印」を選ぶと、線の上に、1km・5km・10km ごとのピンが立ちます。</li>
+    <li>最後に「 | 注」を付けると、メモになります。</li>
+    <li>一覧は、150行までです。そのうち、地名で探す地点（座標も距離もない行）は、60地点までです。</li>
+    <li>「線の種類」で「取り込んだ GPX の線」を選ぶと、公式コースなどの GPX を、そのまま線にします。メモに「19.8km」のような距離がある地点（☆以外）は、座標を使わず、GPX の線の、スタートからその距離の位置に置きます（AI が作った座標が、道路から外れているときに便利です）。距離のない地点は、書いた座標のままです。「ピンの位置」で、線に寄せることもできます。</li>
+    <li>行の先頭の「•」や「-」は、取り除いて読みます。</li>
+    <li>例: 自宅, 東京都千代田区丸の内1-9-1 | 出発 ／ 休憩所, 35.17, 136.88 ／ ◆エッフェル塔, 48.858370, 2.294481 | 1区スタート</li>
+  </ul>
+  </details>
+  <details class="aiprompt">
+    <summary>無料の通常の Gemini に、一覧を作ってもらうときのプロンプト</summary>
+    <p class="aistep">① テーマを書く（行きたい場所やルートを、地名で。区間ごとに色分けしたいときは、「区間ごとに色分けしたい」と書く）</p>
+    <textarea id="aitheme" placeholder="例）福岡マラソンのコース。スタートは天神、フィニッシュは糸島市交流プラザ志摩館。給水所と関門も入れる。"></textarea>
+    <p class="aistep">② 下のボタンで、プロンプトをコピーして、Gemini に貼って送る（①のテーマは、自動で、文章の最後に入ります）</p>
+    <div class="row"><button type="button" id="aipcopy" class="cpy">📋 プロンプトをコピー</button><a class="btnlink" href="https://gemini.google.com/app" target="_blank" rel="noopener" id="aipopen">Gemini を開く（新しいタブ）</a></div>
+    <p class="aistep">③ 返ってきた一覧を、上の「地点の一覧」に貼る（アプリから Gemini へ、文章を自動で入れることはできません）</p>
+    <p class="hint">コピーされる文章（読むだけです）</p>
+    <textarea id="aiptxt" rows="14" readonly></textarea>
+  </details>
+  <div class="row"><button type="button" id="clr" class="clr">クリア</button><button type="button" id="sample">例を入れる</button></div>
+</section>
+
+<section><details class="fold" id="gpxfold"><summary id="gpxsum">コースの GPX ファイル（マラソンなど。使うときだけ開く）</summary>
+  <div id="gpxmain">
+    <input type="file" id="gpxfile" accept=".gpx,.kml,.xml,application/gpx+xml,application/vnd.google-earth.kml+xml" aria-label="GPX ファイルを選ぶ">
+    <div class="hint" id="gpxinfo">選ぶと、その線を、そのまま、コースの線にします。道なりの計算（OSRM）は、使いません。ファイルは、どこにも送りません。</div>
+    <div class="row" style="margin-top:6px"><button type="button" id="gpxoff">GPX を使わない</button></div>
+  </div>
+</details></section>
+
+<section>
+  <label for="title">地図の名前（ファイル名にもなります）</label>
+  <input type="text" id="title" value="私のルート">
+</section>
+
+<section id="presetbox">
+  <label for="pre" style="font-weight:700">何を作りますか（おまかせ設定）</label>
+  <select id="pre">
+    <option value="auto">おまかせ（すべての設定を、初期状態に戻す）</option>
+    <option value="walk">歩く・走る（歩き、区間ごとの色、1kmごとの距離の目印）</option>
+    <option value="trip">旅行（車、【食事】【宿】などを、種類ごとのレイヤーに）</option>
+    <option value="mountain">山・ロープウェイ（直線、地点ごとの標高、壁）</option>
+    <option value="city3d">街の3D（線を30m浮かせて、壁をつける）</option>
+    <option value="custom">自分で設定した状態</option>
+  </select>
+  <p class="hint" style="margin:6px 0 0;font-weight:600">用途を選ぶと、細かい設定と移動手段が、いったんすべて初期状態に戻ります。自分で変えた設定も、元に戻ります。</p>
+  <p class="hint" id="prehint" style="margin:4px 0 0"></p>
+</section>
+<div class="row btnrow"><button type="button" class="main" id="go">作成する</button><button type="button" id="gmq">Google マップですぐ開く</button><button type="button" id="chk">座標をチェックする</button><label class="tmsel">移動手段 <select id="tm"><option value="driving">車</option><option value="walking">歩く</option></select></label></div>
+<div id="quick"></div>
+<div id="chkres"></div>
+<div id="status" role="status" aria-live="polite"></div>
+
+<section id="result" hidden>
+  <h2 style="font-size:1.1rem;margin:0 0 8px">結果</h2>
+  <div id="summary" style="margin-bottom:10px"></div>
+  <div style="overflow-x:auto"><table id="tbl"></table></div>
+  <div class="row" id="actions"></div>
+  <div id="mmhelp" hidden class="hint" style="border:1px solid #cdd; border-radius:8px; padding:8px 10px; margin-top:8px">
+    <b>マイマップへの取り込み手順</b>（KML ファイルは、いまダウンロードしました。開いたのは、マイマップの地図の一覧です。自動では、取り込まれません）<br>
+    1. 開いたマイマップ（Google マップとは別のページです）で、Google にログインして、左上の赤い「新しい地図を作成」ボタンを押します。<br>
+    2. 左のパネルの「無題のレイヤ」の下にある「インポート」を押します。<br>
+    3. 「インポートするファイルの選択」の画面で、「アップロード」を選びます。<br>
+    4. ダウンロードした「<span id="mmfile"></span>」を、点線の枠にドラッグします（「参照」を押して、選んでもかまいません）。<br>
+    <span class="small">マイマップは、外部から自動で取り込む窓口がないため、ファイルを渡す形になります。</span>
+  </div>
+  <p style="margin:12px 0 6px;font-weight:600">コピー用の結果</p>
+  <div class="row" style="margin-top:0">
+    <button type="button" id="cp-text">文章でコピー</button>
+    <button type="button" id="cp-md">Markdown でコピー</button>
+    <button type="button" id="cp-tsv">表でコピー（スプレッドシート用）</button>
+  </div>
+  <textarea id="outtext" readonly style="min-height:150px;margin-top:8px"></textarea>
+  <p class="hint">地名の検索結果は、表の「見つかった場所」で確認してください。違う場所が出たときは、地名を詳しくするか、緯度と経度で指定します。</p>
+  <div id="links"></div>
+</section>
+
+<details class="impbox" id="impbox" style="margin:14px 0">
+  <summary>GPX や KML の線を、Earth 用の KML に直す（高さや壁も、つけられます）</summary>
+  <section>
+    <p class="hint">GPX や KML の線だけを、そのまま、KML に直します。地点の一覧は、使いません。登山やランニングの記録（GPX）や、マイマップで書き出した KML を選びます。ファイルは、この画面の中だけで読みます（どこにも送りません）。線の色は、選んだ色に変わります。KMZ は、KML に書き出し直してください。</p>
+    <div class="row"><input type="file" id="impfile" accept=".kml,.gpx,.xml,application/gpx+xml,application/vnd.google-earth.kml+xml"></div>
+    <div id="impinfo" class="hint" role="status" style="margin:6px 0"></div>
+    <div class="grid">
+      <div><label for="imph">高さの付け方</label>
+        <select id="imph">
+          <option value="data">ファイルの標高を使う（海面から）</option>
+          <option value="rel">地面から、決めた高さ（m）</option>
+          <option value="ground">高さをつけない（地面にはりつける）</option>
+        </select></div>
+      <div id="imphmbox"><label for="imphm">高さ（m）</label>
+        <input type="number" id="imphm" value="30" min="1" step="1" inputmode="numeric"></div>
+      <div><label for="impc">線の色</label>
+        <select id="impc"><option value="red">赤</option><option value="blue">青</option><option value="green">緑</option><option value="orange">オレンジ</option><option value="purple">紫</option><option value="black">黒</option></select></div>
+      <div><label for="impw">線の太さ</label>
+        <select id="impw"><option value="3">細い</option><option value="5" selected>ふつう</option><option value="8">太い</option><option value="12">とても太い</option></select></div>
+    </div>
+    <div class="row" style="flex-direction:column;gap:6px;margin-top:6px">
+      <label class="check"><input type="checkbox" id="impwall"> 浮かせた線から地面まで、壁をつける</label>
+      <label>壁の濃さ <select id="impwt"><option value="light">薄い（約40%）</option><option value="normal" selected>ふつう（約60%）</option><option value="dark">濃い（約87%）</option></select></label>
+      <label class="check"><input type="checkbox" id="imppins" checked> ファイルの中の地点（ピン）も、入れる</label>
+    </div>
+    <div class="row"><button type="button" class="dl" id="impgo" disabled>KML をダウンロード</button></div>
+    <div id="impmsg" class="hint" role="status" style="margin:6px 0"></div>
+  </section>
+</details>
+<details id="setbox">
+<summary class="bigsum">細かい設定（線・ピン・ラベル）（開く／閉じる）</summary>
+<section><details class="fold" open><summary>線</summary>
+  <div class="grid">
+    <div><label for="mode">線の種類</label>
+      <select id="mode">
+        <option value="route">道なりの線</option>
+        <option value="straight">地点を直線でつなぐ</option>
+        <option value="gpx">取り込んだ GPX の線（コースの線を、そのまま使う）</option>
+        <option value="none">線なし（ピンだけ）</option>
+      </select></div>
+    <div id="gpxbox" hidden style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px 10px">
+      <label for="pinpos" style="margin-top:8px;display:block">ピンの位置</label>
+      <select id="pinpos">
+        <option value="dist">距離があれば、コース上のその距離に置く（ほかは、書いた座標のまま）</option>
+        <option value="snap">さらに、距離のない地点も、コースの線のいちばん近い点に寄せる</option>
+        <option value="coord">書いた座標のまま（距離は、使わない）</option>
+      </select>
+      <label for="pinoff" style="margin-top:8px;display:block">往復の区間のピン</label>
+      <div class="row" style="margin-top:0">
+        <select id="pinoff" style="flex:1 1 220px">
+          <option value="none">ずらさない</option>
+          <option value="right">往復の区間だけ、進む向きの右へずらす</option>
+          <option value="left" selected>往復の区間だけ、進む向きの左へずらす</option>
+        </select>
+        <select id="pinoffm" style="flex:0 0 110px"><option value="10">10m</option><option value="20" selected>20m</option><option value="30">30m</option></select>
+      </div>
+      <div class="hint">同じ道を行って戻るコースで、行きと帰りの、ピンと線が重ならないように、ずらします（行きと帰りで、反対の側へ）。近く（50m 以内）に、逆向きの線がある所を、自動で見つけます。</div>
+      <div class="hint">メモに「19.8km」のような数字がある地点（☆以外）は、地名や座標を探さずに、GPX の線の、スタートから19.8km の位置に置きます。「◆」を付けた地点からは、線の色が変わります。</div>
+    </div>
+    <div><label for="lw">線の太さ</label>
+      <select id="lw"><option value="3">細い</option><option value="5" selected>ふつう</option><option value="8">太い</option><option value="12">とても太い</option></select></div>
+    <div><label for="lc">線の色</label>
+      <select id="lc"><option value="red">赤</option><option value="blue">青</option><option value="green">緑</option><option value="orange">オレンジ</option><option value="purple">紫</option><option value="black">黒</option></select></div>
+    <div><label for="fm">道なりが取れない区間</label>
+      <select id="fm"><option value="straight">直線でつなぐ（紫で目立たせる）</option><option value="skip">線を引かない</option></select></div>
+    <div><label for="km">距離ごとの目印</label>
+      <select id="km"><option value="0">なし</option><option value="1">1kmごと</option><option value="5">5kmごと</option><option value="10">10kmごと</option></select></div>
+    <div><label for="seg">線の色分け</label>
+      <select id="seg"><option value="auto">自動（「◆」があれば区切りごと）</option><option value="none">しない（1色）</option><option value="leg">地点と地点のあいだごと</option><option value="group">「◆」の区切りごと</option></select></div>
+  </div>
+</details></section>
+
+<section><details class="fold" open><summary>簡単レイヤーと高さ</summary>
+  <div class="laybox">
+  <p class="lbt">レイヤー分け（ここが大事です）</p>
+  <p class="lbs">Google Earth の左の一覧で、ピンと線が、どう分かれるかを決めます。</p>
+  <div class="grid">
+    <div><label for="ly">ピンのレイヤー分け</label>
+      <select id="ly"><option value="one">分けない</option><option value="kind">種類ごと（【食事】など）に分ける</option></select></div>
+    <div><label for="ll">線のレイヤー分け</label>
+      <select id="ll"><option value="one">分けない</option><option value="seg">色分けした区間ごとに分ける</option></select></div>
+  </div>
+  </div>
+  <div class="row" style="flex-direction:column;gap:6px">
+    <span style="font-weight:600">線を浮かせたものも、別のレイヤーで足す（Google Earth の3D 用）</span>
+    <label class="check"><input type="checkbox" id="h10"> 地面から10m</label>
+    <label class="check"><input type="checkbox" id="h20"> 地面から20m</label>
+    <label class="check"><input type="checkbox" id="h30"> 地面から30m</label>
+    <span style="font-weight:600;margin-top:6px">または、地点ごとに高さを入れる（Google Earth の3D 用）</span>
+    <label>地点ごとの高さ <select id="ph"><option value="">使わない</option><option value="absolute">海面からの高さ（標高をそのまま入れる）</option><option value="relative">地面からの高さ</option></select></label>
+    <span class="hint" style="margin:0">使うと、「作成する」のあと、結果の表に「高さ（m）」の欄が出ます。上の10m・20m・30mは、使われません。空の欄は、前後の地点から、線に沿ってなだらかにつなぎます。</span>
+    <label class="check"><input type="checkbox" id="wall"> 浮かせた線から地面まで、壁をつける</label>
+    <label>壁の濃さ <select id="wt"><option value="light">薄い（約40%）</option><option value="normal" selected>ふつう（約60%）</option><option value="dark">濃い（約87%）</option></select></label>
+  </div>
+  <p class="hint">高さは、Google Earth の3D 表示だけに効きます。マイマップでは、高さは見た目に出ません。浮かせた線は、最初は非表示で、Earth で、チェックを入れると見えます。高さを選ぶと、線の区間ごとのレイヤー分けは、使えません（線は、高さごとのレイヤーになります）。</p>
+</details></section>
+
+<section><details class="fold" open><summary>ピンの種類</summary>
+  <div id="kindbox"><p class="hint">一覧に「【食事】」のような種類があると、ここに出ます。色と形は、自動で決まり、ここで変えられます。</p></div>
+</details></section>
+
+<section><details class="fold" open><summary>ピン</summary>
+  <div class="grid">
+    <div><label for="pt">ピンの形</label>
+      <select id="pt">
+        <option value="drop">しずく形（標準）</option>
+        <option value="drop-circle">しずく形（中に丸）</option>
+        <option value="drop-square">しずく形（中に四角）</option>
+        <option value="drop-diamond">しずく形（中にひし形）</option>
+        <option value="drop-stars">しずく形（中に星）</option>
+        <option value="pushpin">画びょう</option>
+        <option value="circle">丸</option>
+        <option value="square">四角</option>
+        <option value="star">星</option>
+      </select></div>
+    <div><label for="pc">ピンの色</label>
+      <select id="pc"><option value="red">赤</option><option value="blue">青</option><option value="green">緑</option><option value="yellow">黄</option><option value="pink">ピンク</option><option value="purple">紫</option><option value="ltblue">水色</option><option value="white">白</option></select></div>
+    <div><label for="ps">ピンの大きさ</label>
+      <select id="ps"><option value="0.8">小さい</option><option value="1.1" selected>ふつう</option><option value="1.5">大きい</option></select></div>
+    <div><label for="nm">番号</label>
+      <select id="nm">
+        <option value="none">つけない</option>
+        <option value="label">名前の前につける（何番目でも可）</option>
+        <option value="icon">ピンの中に入れる（10番目まで。色は赤になります）</option>
+      </select></div>
+  </div>
+</details></section>
+
+<section><details class="fold" open><summary>ピンの近くの名前（ラベル）と説明</summary>
+  <div class="grid">
+    <div><label for="lm">名前の表示</label>
+      <select id="lm"><option value="show">ピンの近くに出す</option><option value="hide">出さない（クリックしたときだけ）</option></select></div>
+    <div><label for="ls">文字の大きさ</label>
+      <select id="ls"><option value="0.8">小さい</option><option value="1" selected>ふつう</option><option value="1.3">大きい</option><option value="1.6">とても大きい</option></select></div>
+    <div><label for="lcol">文字の色</label>
+      <select id="lcol"><option value="white">白</option><option value="yellow">黄</option><option value="black">黒</option><option value="red">赤</option></select></div>
+  </div>
+  <div class="row" style="flex-direction:column;gap:6px">
+    <label class="check"><input type="checkbox" id="addr" checked> ピンの説明欄に、見つかった場所（住所など）も入れる</label>
+    <label class="check"><input type="checkbox" id="autogate" checked> メモに「収容関門」とある行を、自動で、区間の始まり（◆）にして、種類を「関門」にする（スタートも、区間の始まりにします。行に、◆や【種類】が書いてあるときは、そちらを優先します）</label>
+    <label class="check"><input type="checkbox" id="namekm"> ピンの名前の後ろに、距離も入れる（GPX のとき。メモに「19.8km」がある地点が、「第4収容関門（19.8km）」のように表示されます）</label>
+    <label class="check"><input type="checkbox" id="adist" checked> ピンの説明欄に、スタートからの距離も入れる</label>
+    <label class="check"><input type="checkbox" id="jp"> 日本国内を優先して探す（見つからなければ世界全体から探します）</label>
+  </div>
+  <p class="hint">注（メモ）は、地点の行の最後に「 | 」（縦線）を付けて書きます。ピンをクリックしたときの説明欄に入ります。例: 名古屋駅 | 昼食。ひつまぶし</p>
+</details></section>
+
+</details>
+
+<section>
+  <h2 class="h">うまく動かないとき</h2>
+  <div class="row" style="margin-top:0"><button type="button" id="test">通信テスト</button></div>
+  <pre id="testout" class="small" style="white-space:pre-wrap;margin:8px 0 0"></pre>
+</section>
+
+<footer>
+  地名の検索: Nominatim と Photon ／ 経路の計算: OSRM 公開サーバー（車: project-osrm.org、歩き: routing.openstreetmap.de。個人の少量の利用向けです）／ 地図データ: © OpenStreetMap contributors。<br>
+  道なりの線は、「移動手段」に合わせた道の目安です。車では、有料道路を使うかどうかや渋滞は考慮しません。歩きは、近道の小道などが、実際と違うことがあります。実際の道のりは、Google マップの経路リンクでも確認してください。
+</footer>
+</main>
+
+<script>
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function haversine(a, b) {
+  var R = 6371000;
+  var p1 = a.lat * Math.PI / 180, p2 = b.lat * Math.PI / 180;
+  var dp = p2 - p1, dl = (b.lon - a.lon) * Math.PI / 180;
+  var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function fmtDist(m) {
+  return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm';
+}
+
+function fmtTime(sec) {
+  var m = Math.round(sec / 60);
+  var h = Math.floor(m / 60);
+  m = m % 60;
+  return h > 0 ? h + '時間' + m + '分' : m + '分';
+}
+
+function isNum(s) {
+  return /^-?\d+(\.\d+)?$/.test(s);
+}
+
+// 1行に1地点。「名前」「名前, 地名」「名前, 緯度, 経度」「緯度, 経度」。縦線（|）のあとは注（メモ）
+// 「収容関門」とメモにある行を、区間の始まり（◆）にして、種類を「関門」にする。行に、◆や【種類】が書いてあるときは、そちらを優先する。スタートも、区間の始まりにする
+function autoGate(items) {
+  var found = false;
+  items.forEach(function (p) {
+    if (!p.sight && /収容関門/.test(p.note || '')) {
+      found = true;
+      if (!p.cut) p.cut = true;
+      if (!p.kind) p.kind = '関門';
+    }
+  });
+  if (found && items.length && !items[0].cut) items[0].cut = true;
+  return items;
+}
+function parseLines(text) {
+  var out = [];
+  text.split(/\r?\n/).forEach(function (raw) {
+    var line = raw.trim();
+    // 箇条書きの記号（「• 」「・」「- 」「1. 」など）は、取り除く。「※」で始まる行は、説明として無視する
+    line = line.replace(/^(?:[•・●○▪■□*＊\-–—]\s*)+/, '').replace(/^\d+[.)．）]\s+/, '').trim();
+    if (!line || /^[※＊*]/.test(raw.trim())) return;
+    // 行頭の「☆」は見どころ（ピンだけ。線には入れない）、「◆」は区切り（ここから線の色が変わる）、「【食事】」は種類（ピンの色や形が変わる）。順番は問わない
+    var sight = false, cut = false, kind = '';
+    for (var guard = 0; guard < 4; guard++) {
+      var mk = /^([☆★◆◇])\s*/.exec(line);
+      var kd = /^【([^】]+)】\s*/.exec(line);
+      if (mk) { if (mk[1] === '☆' || mk[1] === '★') sight = true; else cut = true; line = line.slice(mk[0].length).trim(); }
+      else if (kd) { kind = kd[1].trim(); line = line.slice(kd[0].length).trim(); }
+      else break;
+    }
+    if (!line) return;
+    function pushItem(o) { if (sight) o.sight = true; if (cut) o.cut = true; if (kind) o.kind = kind; out.push(o); }
+    var note = '';
+    var idx = line.search(/[|｜]/);
+    if (idx >= 0) {
+      note = line.slice(idx + 1).trim();
+      line = line.slice(0, idx).trim();
+    }
+    if (!line) return;
+    var t = line.split(/[,\t、，]/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+    if (t.length >= 2 && isNum(t[t.length - 1]) && isNum(t[t.length - 2])) {
+      var lat = parseFloat(t[t.length - 2]), lon = parseFloat(t[t.length - 1]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+        var name = t.slice(0, -2).join(' ') || ('地点' + (out.length + 1));
+        pushItem({ name: name, lat: lat, lon: lon, given: true, note: note });
+        return;
+      }
+    }
+    // 「名前, 地名」: 地名が住所（数字や丁目・番地を含む）のときは、その住所で探す。「パリ」のような広い地域名のときは、名前と合わせて探す
+    var place = t.slice(1).join(' ');
+    var isAddr = /[0-9０-９]|丁目|番地|番|号/.test(place);
+    pushItem({ name: t[0], query: place ? (isAddr ? place : t[0] + ' ' + place) : t[0], note: note });
+  });
+  return out;
+}
+
+function ll(p) {
+  return p.lat.toFixed(6) + ',' + p.lon.toFixed(6);
+}
+
+// Google マップの経路リンク。経由地の上限（スマホ3、それ以外9）を超えたら区間を分ける
+function gmapLinks(points, mobile, travel) {
+  var maxWay = mobile ? 3 : 9;
+  var size = maxWay + 2;
+  var links = [];
+  var i = 0;
+  while (i < points.length - 1) {
+    var chunk = points.slice(i, i + size);
+    var url = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(ll(chunk[0])) +
+      '&destination=' + encodeURIComponent(ll(chunk[chunk.length - 1])) + '&travelmode=' + (travel === 'walking' ? 'walking' : 'driving');
+    var w = chunk.slice(1, -1).map(ll).join('|');
+    if (w) url += '&waypoints=' + encodeURIComponent(w);
+    links.push({ from: i, to: i + chunk.length - 1, url: url });
+    i += chunk.length - 1;
+  }
+  return links;
+}
+
+// KML の色は aabbggrr の順
+var COLORS = {
+  red:    { paddle: 'red',    push: 'red',    tint: 'ff0000ff' },
+  blue:   { paddle: 'blu',    push: 'blue',   tint: 'ffff0000' },
+  green:  { paddle: 'grn',    push: 'grn',    tint: 'ff00a000' },
+  yellow: { paddle: 'ylw',    push: 'ylw',    tint: 'ff00ffff' },
+  pink:   { paddle: 'pink',   push: 'pink',   tint: 'ffb469ff' },
+  purple: { paddle: 'purple', push: 'purple', tint: 'ff800080' },
+  ltblue: { paddle: 'ltblu',  push: 'ltblu',  tint: 'ffebce87' },
+  white:  { paddle: 'wht',    push: 'wht',    tint: 'ffffffff' }
+};
+var LINE_COLORS = {
+  red: 'ff0000ff', blue: 'ffff0000', green: 'ff00a000', orange: 'ff0080ff', purple: 'ff800080', black: 'ff000000'
+};
+var LABEL_COLORS = { white: 'ffffffff', yellow: 'ff00ffff', black: 'ff000000', red: 'ff0000ff' };
+var BASE = 'http://maps.google.com/mapfiles/kml/';
+
+function straightTotal(points) {
+  var t = 0;
+  for (var i = 0; i < points.length - 1; i++) t += haversine(points[i], points[i + 1]);
+  return t;
+}
+
+// ピンの見た目（アイコンのURL、基準点、色の上書き）
+function pinStyle(i, o) {
+  var c = COLORS[o.pinColor] || COLORS.red;
+  var type = o.pinType || 'drop';
+  if (o.numberMode === 'icon' && i < 10) {
+    return { href: BASE + 'paddle/' + (i + 1) + '.png', hot: '<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>', tint: '' };
+  }
+  var m = /^drop-(circle|square|diamond|stars)$/.exec(type);
+  if (type === 'drop') return { href: BASE + 'paddle/' + c.paddle + '-blank.png', hot: '<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>', tint: '' };
+  if (m) return { href: BASE + 'paddle/' + c.paddle + '-' + m[1] + '.png', hot: '<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>', tint: '' };
+  if (type === 'pushpin') return { href: BASE + 'pushpin/' + c.push + '-pushpin.png', hot: '<hotSpot x="20" y="2" xunits="pixels" yunits="pixels"/>', tint: '' };
+  var shape = { circle: 'placemark_circle', square: 'placemark_square', star: 'star' }[type] || 'placemark_circle';
+  return { href: BASE + 'shapes/' + shape + '.png', hot: '', tint: '<color>' + c.tint + '</color>' };
+}
+
+// opts: title, points[{name,lat,lon,label,note,sight,cut,kind}], route(null可), lineMode('route'|'straight'|'none'), lineColor, lineWidth,
+//       pinType, pinColor, pinScale, numberMode('none'|'icon'|'label'), labelMode('show'|'hide'), labelScale, labelColor, addAddress,
+//       segMode('auto'|'none'|'leg'|'group'), kindStyles({種類:{color,type}}), layerLines('one'|'seg'), layerPins('one'|'kind'),
+//       wallTone('light'|'normal'|'dark': 壁の濃さ。約40%/60%/87%。省略は normal), heights([10,20,30]の一部。Google Earth の3D 用に、浮かせた線を別のフォルダで足す), wall(true: 浮かせた線に、地面までの壁をつける)
+
+var SEG_COLORS = ['ff0000ff', 'ffff7f00', 'ff00a000', 'ff0080ff', 'ff800080', 'ffb0b000', 'ff7f00ff', 'ff13458b'];
+
+// 線を、色分けする範囲に分ける。leg: 地点と地点のあいだごと／group: 「◆」の地点から次の「◆」までごと
+function segmentRanges(rpts, mode) {
+  var n = rpts.length, r = [];
+  if (n < 2) return r;
+  if (mode === 'leg') { for (var i = 0; i < n - 1; i++) r.push([i, i + 1]); return r; }
+  var br = [0];
+  for (var j = 1; j < n - 1; j++) if (rpts[j].cut) br.push(j);
+  br.push(n - 1);
+  for (var k = 0; k < br.length - 1; k++) r.push([br[k], br[k + 1]]);
+  return r;
+}
+
+// 「自動」のときは、途中に「◆」があれば区切りごと、なければ1色
+function resolveSegMode(mode, rpts) {
+  if (mode === 'auto') {
+    for (var i = 1; i < rpts.length - 1; i++) if (rpts[i].cut) return 'group';
+    return 'none';
+  }
+  return mode || 'none';
+}
+
+// 経路の座標の中で、各地点にいちばん近い位置を、順番に探す（前の地点より後ろだけ）
+function snapIndexes(coords, rpts) {
+  var res = [], from = 0;
+  rpts.forEach(function (p, i) {
+    if (i === 0) { res.push(0); return; }
+    if (i === rpts.length - 1) { res.push(coords.length - 1); return; }
+    var best = from, bd = Infinity;
+    for (var q = from; q < coords.length; q++) {
+      var dx = coords[q][0] - p.lon, dy = coords[q][1] - p.lat, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = q; }
+    }
+    res.push(best); from = best;
+  });
+  return res;
+}
+
+// ---- 種類（【食事】【宿】など）の見た目。決めていない種類は、自動で割り当てる ----
+var KIND_FIXED = { '宿': 'blue', 'ホテル': 'blue', '宿泊': 'blue', '食事': 'pink', 'グルメ': 'pink', 'ランチ': 'pink', 'ディナー': 'pink', 'カフェ': 'pink',
+  '駅': 'ltblue', '交通': 'ltblue', '買い物': 'purple', 'ショッピング': 'purple', '温泉': 'purple', '休憩': 'green', 'トイレ': 'green' };
+var KIND_CYCLE = ['green', 'purple', 'ltblue', 'pink', 'white'];
+var KIND_SHAPES = ['drop', 'drop-circle', 'drop-square', 'drop-diamond'];
+function kindsOf(points) {
+  var seen = {}, out = [];
+  points.forEach(function (p) { if (p.kind && !seen[p.kind]) { seen[p.kind] = true; out.push(p.kind); } });
+  return out;
+}
+function autoKindStyle(name, idx) {
+  return { color: KIND_FIXED[name] || KIND_CYCLE[idx % KIND_CYCLE.length], type: KIND_SHAPES[idx % KIND_SHAPES.length] };
+}
+
+function folderXml(name, inner, hidden) {
+  return '  <Folder>\n    <name>' + esc(name) + '</name>\n' + (hidden ? '    <visibility>0</visibility>\n' : '') + inner + '  </Folder>\n';
+}
+
+// 線1本ぶんの Placemark。alt が0のときは、地面にはりつける。0より大きいときは、地面からの高さ（m）で浮かせる（wall なら、地面まで壁を下ろす）
+// alts（地点ごとの高さの配列）と amode（'absolute'＝海面から／'relativeToGround'＝地面から）があるときは、そちらを使う
+function lineXml(it, alt, wall, wallA, alts, amode) {
+  var raised = alts ? true : alt > 0;
+  var cs = it.coords.map(function (q, qi) { return q[0].toFixed(it.prec) + ',' + q[1].toFixed(it.prec) + ',' + (alts ? alts[qi] : alt); }).join(' ');
+  return '  <Placemark>\n    <name>' + esc(it.name) + '</name>\n    <description>' + esc(it.desc) + '</description>\n' +
+    '    <Style><LineStyle><color>' + it.color + '</color><width>' + it.width + '</width></LineStyle>' +
+    (raised && wall ? '<PolyStyle><color>' + (wallA || '99') + it.color.slice(2) + '</color></PolyStyle>' : '') + '</Style>\n' +
+    '    <LineString>\n      ' + (raised && wall ? '<extrude>1</extrude>\n      ' : '') + ((it.tess || raised) ? '<tessellate>1</tessellate>\n      ' : '') +
+    (raised ? '<altitudeMode>' + (amode || 'relativeToGround') + '</altitudeMode>\n      ' : '') + '<coordinates>' + cs + '</coordinates>\n    </LineString>\n  </Placemark>\n';
+}
+
+// 線の頂点を、間引く（ダグラス・ポイカー法）。keep に入れた番号の頂点は、必ず残す。tol は、メートル
+function simplifyCoords(coords, tol, keep) {
+  var n = coords.length;
+  if (n <= 2) return coords.map(function (q, i) { return i; });
+  var lat0 = coords[0][1] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540;
+  var X = coords.map(function (q) { return q[0] * kx; }), Y = coords.map(function (q) { return q[1] * ky; });
+  var mark = new Uint8Array(n);
+  mark[0] = 1; mark[n - 1] = 1;
+  (keep || []).forEach(function (i) { if (i >= 0 && i < n) mark[i] = 1; });
+  var stack = [[0, n - 1]];
+  while (stack.length) {
+    var se = stack.pop(), s = se[0], e = se[1];
+    if (e <= s + 1) continue;
+    var dx = X[e] - X[s], dy = Y[e] - Y[s], len2 = dx * dx + dy * dy, best = -1, bi = -1;
+    for (var i = s + 1; i < e; i++) {
+      var d;
+      if (len2 === 0) d = Math.sqrt((X[i] - X[s]) * (X[i] - X[s]) + (Y[i] - Y[s]) * (Y[i] - Y[s]));
+      else { var tt = Math.max(0, Math.min(1, ((X[i] - X[s]) * dx + (Y[i] - Y[s]) * dy) / len2)); var px = X[s] + tt * dx, py = Y[s] + tt * dy; d = Math.sqrt((X[i] - px) * (X[i] - px) + (Y[i] - py) * (Y[i] - py)); }
+      if (d > best) { best = d; bi = i; }
+    }
+    // 必ず残す頂点（mark）で区間を区切って、続ける
+    if (best > tol) { mark[bi] = 1; stack.push([s, bi]); stack.push([bi, e]); }
+    else {
+      var forced = [];
+      for (var j = s + 1; j < e; j++) if (mark[j]) forced.push(j);
+      if (forced.length) { var prev = s; forced.concat([e]).forEach(function (f) { if (f > prev + 1) stack.push([prev, f]); prev = f; }); }
+    }
+  }
+  var out = [];
+  for (var q = 0; q < n; q++) if (mark[q]) out.push(q);
+  return out;
+}
+
+// 線の座標ごとの高さ（m）。高さを入れた地点の間は、線に沿った距離で、なだらかにつなぐ。両端は、最初と最後の値のまま。1つも入っていないときは null
+function itemAlts(it, rpts) {
+  var an = (it.anch || []).map(function (a) { return { g: a.g - (it.g0 || 0), h: rpts[a.p] && rpts[a.p].h }; }).filter(function (a) { return a.g >= 0 && a.g < it.coords.length; });
+  var def = an.filter(function (a) { return typeof a.h === 'number' && isFinite(a.h); });
+  if (!def.length) return null;
+  var d = [0];
+  for (var i = 1; i < it.coords.length; i++) d.push(d[i - 1] + haversine({ lat: it.coords[i - 1][1], lon: it.coords[i - 1][0] }, { lat: it.coords[i][1], lon: it.coords[i][0] }));
+  var out = [], k = 0;
+  for (var j = 0; j < it.coords.length; j++) {
+    var v;
+    if (j <= def[0].g) v = def[0].h;
+    else if (j >= def[def.length - 1].g) v = def[def.length - 1].h;
+    else {
+      while (k < def.length - 2 && def[k + 1].g < j) k++;
+      var A = def[k], B = def[k + 1], span = d[B.g] - d[A.g];
+      v = span > 0 ? A.h + (B.h - A.h) * (d[j] - d[A.g]) / span : A.h;
+    }
+    out.push(Math.round(v * 10) / 10);
+  }
+  return out;
+}
+
+// 戻り値: { kml: KML の文字列, layers: マイマップで、レイヤーになるフォルダの数（フォルダを使わないときは、1） }
+function buildKmlInfo(opts) {
+  var points = opts.points;
+  var pinScale = opts.pinScale || 1.1;
+  var labelScale = opts.labelMode === 'hide' ? 0 : (opts.labelScale || 1);
+  var labelColor = LABEL_COLORS[opts.labelColor] || LABEL_COLORS.white;
+  var kinds = kindsOf(points);
+  var rptsAll = points.filter(function (p) { return !p.sight; });
+  var cum = [0];
+  for (var ci = 1; ci < rptsAll.length; ci++) {
+    var lgd = opts.route && opts.route.legs && opts.route.legs[ci - 1];
+    cum.push(cum[ci - 1] + (lgd ? lgd.distance : haversine(rptsAll[ci - 1], rptsAll[ci])));
+  }
+  var ri = 0;
+  var styles = '';
+  var groupOrder = [], groupXml = {};
+  var num = 0;
+  points.forEach(function (p, i) {
+    var n = p.sight ? -1 : num++;
+    var s, sc = pinScale;
+    if (p.kind) {
+      var ks = (opts.kindStyles && opts.kindStyles[p.kind]) || autoKindStyle(p.kind, kinds.indexOf(p.kind));
+      s = pinStyle(0, { pinColor: ks.color, pinType: ks.type, numberMode: 'none' });
+    } else if (p.sight) {
+      s = { href: BASE + 'paddle/ylw-stars.png', hot: '<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>', tint: '' };
+      sc = pinScale * 0.9;
+    } else {
+      s = pinStyle(n, opts);
+    }
+    styles += '  <Style id="pin' + i + '">\n    <IconStyle>' + s.tint + '<scale>' + sc + '</scale><Icon><href>' + s.href + '</href></Icon>' + s.hot +
+      '</IconStyle>\n    <LabelStyle><color>' + labelColor + '</color><scale>' + labelScale + '</scale></LabelStyle>\n  </Style>\n';
+    var kmTag = (opts.nameKm && !p.sight && p.km != null && p.name.indexOf(p.km + 'km') < 0) ? '（' + p.km + 'km）' : '';
+    var shown = (!p.sight && opts.numberMode === 'label' ? (n + 1) + '. ' : '') + p.name + kmTag;
+    var parts = [];
+    if (p.note) parts.push(esc(p.note));
+    if (!p.sight) { if (opts.addDist && ri > 0) parts.push('スタートから 約' + fmtDist(cum[ri])); ri++; }
+    if (opts.addAddress && p.label) parts.push('場所: ' + esc(p.label));
+    var g = p.kind || (p.sight ? '見どころ（☆）' : '地点（スタート・中継）');
+    if (!groupXml[g]) { groupXml[g] = ''; groupOrder.push(g); }
+    groupXml[g] += '  <Placemark>\n    <name>' + esc(shown) + '</name>\n' +
+      (parts.length ? '    <description><![CDATA[' + parts.join('<br>') + ']]></description>\n' : '') +
+      '    <styleUrl>#pin' + i + '</styleUrl>\n' +
+      '    <Point><coordinates>' + p.lon.toFixed(6) + ',' + p.lat.toFixed(6) + ',0</coordinates></Point>\n  </Placemark>\n';
+  });
+
+  // 線を、「線1本ぶんの情報」の並びにする
+  var items = [];
+  var rpts = points.filter(function (p) { return !p.sight; });
+  // 線の座標と、地点の対応（g: 座標の通し番号、p: 地点の番号）。idx があれば道なり、なければ、座標が地点そのもの
+  function anchorsFor(a, b, idx) {
+    var o = [];
+    for (var m = a; m <= b; m++) o.push({ g: idx ? idx[m] : (m - a), p: m });
+    return o;
+  }
+  var color = LINE_COLORS[opts.lineColor] || LINE_COLORS.red;
+  var width = opts.lineWidth || 5;
+  var credit = '地図データ: © OpenStreetMap contributors';
+  var walking = opts.travel === 'walking';
+  var sm = resolveSegMode(opts.segMode, rpts);
+  var segs = (sm === 'leg' || sm === 'group') ? segmentRanges(rpts, sm) : null;
+  if (segs && segs.length > 1 && opts.lineMode !== 'none' && rpts.length >= 2) {
+    var useRoute = opts.lineMode === 'route' && opts.route;
+    var idx = useRoute ? (opts.route.bounds || snapIndexes(opts.route.geometry.coordinates, rpts)) : null;
+    segs.forEach(function (sg, k) {
+      var cs, desc = '', name = rpts[sg[0]].name + ' → ' + rpts[sg[1]].name;
+      if (useRoute) {
+        cs = opts.route.geometry.coordinates.slice(idx[sg[0]], idx[sg[1]] + 1);
+        var d = 0, du = 0;
+        for (var m = sg[0]; m < sg[1]; m++) { var lg = opts.route.legs && opts.route.legs[m]; if (lg) { d += lg.distance; du += lg.duration; } }
+        desc = opts.route.gpx ? '長さ 約' + fmtDist(d) + '（GPX ファイルの線）' : '道のり 約' + fmtDist(d) + '／所要時間 約' + fmtTime(du) + '（' + (walking ? '歩き' : '車・渋滞は考慮しません') + '）／経路計算: OSRM／' + credit;
+      } else {
+        cs = rpts.slice(sg[0], sg[1] + 1).map(function (p) { return [p.lon, p.lat]; });
+        desc = '直線でつないだ線';
+      }
+      items.push({ name: (k + 1) + '. ' + name, desc: desc, color: SEG_COLORS[k % SEG_COLORS.length], width: width, coords: cs, tess: !useRoute, prec: useRoute ? 5 : 6, seg: true, a: sg[0], b: sg[1], base: useRoute ? idx[sg[0]] : 0, g0: useRoute ? idx[sg[0]] : 0, anch: anchorsFor(sg[0], sg[1], idx) });
+    });
+  } else if (opts.lineMode === 'route' && opts.route && points.length >= 2) {
+    items.push({ name: opts.route.gpx ? 'コースの線（GPX）' : '道なりのルート（' + (walking ? '歩き' : '車') + '）',
+      desc: opts.route.gpx ? '長さ 約' + fmtDist(opts.route.distance) + '（GPX ファイルの線）' : '道のり 約' + fmtDist(opts.route.distance) + '／所要時間 約' + fmtTime(opts.route.duration) + '（' + (walking ? '歩き' : '車・渋滞は考慮しません') + '）／経路計算: OSRM／' + credit,
+      color: color, width: width, coords: opts.route.geometry.coordinates, tess: false, prec: 5, a: 0, b: rpts.length - 1, base: 0, g0: 0, anch: anchorsFor(0, rpts.length - 1, opts.route.bounds || snapIndexes(opts.route.geometry.coordinates, rpts)) });
+  } else if (opts.lineMode !== 'none' && rpts.length >= 2) {
+    items.push({ name: '直線でつないだ線', desc: '直線距離の合計 約' + fmtDist(straightTotal(rpts)), color: color, width: width,
+      coords: rpts.map(function (p) { return [p.lon, p.lat]; }), tess: true, prec: 6, g0: 0, anch: anchorsFor(0, rpts.length - 1, null) });
+  }
+
+  // 道なりが取れなかった区間（route.failed）の扱い。opts.failMode: 'straight'（直線で、目立つ色を重ねる）／'skip'（線を引かない）
+  var failed = (opts.route && opts.route.failed && opts.route.bounds) ? opts.route.failed : [];
+  if (failed.length && items.length && items[0].b !== undefined && opts.lineMode === 'route') {
+    var bd = opts.route.bounds, out2 = [];
+    items.forEach(function (it) {
+      var fs = failed.filter(function (m) { return m >= it.a && m < it.b; });
+      if (!fs.length) { out2.push(it); return; }
+      var over = fs.map(function (m) {
+        return { name: '直線（道なりが取れなかった区間）' + rpts[m].name + ' → ' + rpts[m + 1].name, desc: '道なりの経路が取れなかったため、直線でつないでいます',
+          color: 'ffff00ff', width: it.width + 1, coords: [[rpts[m].lon, rpts[m].lat], [rpts[m + 1].lon, rpts[m + 1].lat]], tess: true, prec: 6, over: true, g0: 0, anch: [{ g: 0, p: m }, { g: 1, p: m + 1 }] };
+      });
+      if (opts.failMode === 'skip') {
+        var cur = 0, pos = it.base, k2 = 0;
+        fs.concat([null]).forEach(function (m) {
+          var endIdx = m === null ? it.base + it.coords.length - 1 : bd[m];
+          var cs = it.coords.slice(pos - it.base, endIdx - it.base + 1);
+          if (cs.length >= 2) { k2++; out2.push(Object.assign({}, it, { coords: cs, g0: pos, anch: (it.anch || []).filter(function (an) { return an.g >= pos && an.g <= endIdx; }), name: it.name + (k2 > 1 || m !== null ? '（' + k2 + '）' : '') })); }
+          if (m !== null) pos = bd[m + 1];
+        });
+      } else {
+        out2.push(it);
+        over.forEach(function (o) { out2.push(o); });
+      }
+    });
+    items = out2;
+  }
+
+  // 距離ごとの目印（opts.kmStep: キロメートル。0または未指定ならなし）
+  if (opts.kmStep > 0 && items.length) {
+    var pathC = opts.route && opts.lineMode === 'route' ? opts.route.geometry.coordinates : rptsAll.map(function (p) { return [p.lon, p.lat]; });
+    var hav = 0;
+    for (var hi = 1; hi < pathC.length; hi++) hav += haversine({ lat: pathC[hi - 1][1], lon: pathC[hi - 1][0] }, { lat: pathC[hi][1], lon: pathC[hi][0] });
+    var scale = (opts.route && opts.lineMode === 'route' && opts.route.distance && hav > 0) ? opts.route.distance / hav : 1;
+    var stepM = opts.kmStep * 1000, nextM = stepM, acc = 0, kmx = '';
+    for (var qi = 1; qi < pathC.length; qi++) {
+      var A = { lat: pathC[qi - 1][1], lon: pathC[qi - 1][0] }, B = { lat: pathC[qi][1], lon: pathC[qi][0] };
+      var segLen = haversine(A, B) * scale;
+      while (segLen > 0 && acc + segLen >= nextM && kmx.length < 400000) {
+        var f = (nextM - acc) / segLen;
+        var la = A.lat + (B.lat - A.lat) * f, lo = A.lon + (B.lon - A.lon) * f;
+        var kmv = Math.round(nextM / 1000);
+        kmx += '  <Placemark>\n    <name>' + kmv + 'km</name>\n    <description>スタートから 約' + kmv + 'km（道のりの目安）</description>\n    <styleUrl>#kmpin</styleUrl>\n' +
+          '    <Point><coordinates>' + lo.toFixed(6) + ',' + la.toFixed(6) + ',0</coordinates></Point>\n  </Placemark>\n';
+        nextM += stepM;
+      }
+      acc += segLen;
+    }
+    if (kmx) {
+      styles += '  <Style id="kmpin">\n    <IconStyle><color>ffffffff</color><scale>0.7</scale><Icon><href>' + BASE + 'shapes/placemark_circle.png</href></Icon></IconStyle>\n    <LabelStyle><color>' + labelColor + '</color><scale>' + (labelScale ? Math.max(labelScale * 0.9, 0.8) : 0) + '</scale></LabelStyle>\n  </Style>\n';
+      groupOrder.push('距離の目印'); groupXml['距離の目印'] = kmx;
+    }
+  }
+  var pins = groupOrder.map(function (g) { return groupXml[g]; }).join('');
+
+  // 頂点が多すぎると、Google Earth が読み込めない（上限は25万個）。多いときは、線の頂点を間引く
+  var copies = opts.perPoint === 'absolute' || opts.perPoint === 'relative' ? 1 : ((opts.heights || []).filter(function (h) { return h > 0; }).length + 1);
+  function countV() { return items.reduce(function (a, it) { return a + it.coords.length; }, 0) * copies + points.length; }
+  var vFrom = countV(), vLimit = opts.vertexLimit || 200000, simp = null;
+  if (vFrom > vLimit) {
+    var tol = 1;
+    var orig = items.map(function (it) { return { coords: it.coords, anch: it.anch, g0: it.g0 }; });
+    while (tol <= 1024) {
+      items.forEach(function (it, ii) {
+        var o = orig[ii];
+        var keep = (o.anch || []).map(function (a) { return a.g - (o.g0 || 0); });
+        var kept = simplifyCoords(o.coords, tol, keep);
+        var pos = {};
+        kept.forEach(function (oi, ni) { pos[oi] = ni; });
+        it.coords = kept.map(function (oi) { return o.coords[oi]; });
+        it.g0 = 0;
+        it.anch = (o.anch || []).map(function (a) { return { g: pos[a.g - (o.g0 || 0)], p: a.p }; }).filter(function (a) { return a.g !== undefined; });
+      });
+      if (countV() <= vLimit) break;
+      tol *= 2;
+    }
+    simp = { from: vFrom, to: countV(), tol: tol };
+  }
+
+  // フォルダ（マイマップでは、レイヤー）の分け方
+  var heights = (opts.heights || []).filter(function (h) { return h > 0; }).sort(function (x, y) { return x - y; });
+  var perPoint = opts.perPoint === 'absolute' || opts.perPoint === 'relative' ? opts.perPoint : '';
+  var wall = !!opts.wall;
+  var wallA = ({ light: '66', normal: '99', dark: 'dd' })[opts.wallTone] || '99';
+  if (perPoint) heights = [];
+  var layerLines = opts.layerLines === 'seg' && items.length > 1 && items[0].seg && !heights.length && !perPoint;
+  var layerPins = opts.layerPins === 'kind';
+  var xml, layers = 1;
+  if (!heights.length && !layerLines && !layerPins && !perPoint) {
+    xml = items.map(function (it) { return lineXml(it, 0, false); }).join('') + pins;
+  } else {
+    var lineF = '', pinF = '';
+    layers = 0;
+    if (items.length) {
+      if (perPoint) {
+        var amode = perPoint === 'absolute' ? 'absolute' : 'relativeToGround';
+        var made = items.map(function (it) { return lineXml(it, 0, wall, wallA, itemAlts(it, rpts), amode); }).join('');
+        lineF += folderXml('線（地点ごとの高さ・' + (perPoint === 'absolute' ? '海面から' : '地面から') + (wall ? '・壁つき' : '') + '）', made, false);
+        layers++;
+      } else if (heights.length) {
+        [0].concat(heights).forEach(function (h) {
+          var nm = h === 0 ? '線（地面にはりつける）' : '線（' + h + 'm 浮かせる' + (wall ? '・壁つき' : '') + '）';
+          lineF += folderXml(nm, items.map(function (it) { return lineXml(it, h, wall, wallA); }).join(''), h > 0);
+          layers++;
+        });
+      } else if (layerLines) {
+        items.forEach(function (it) { lineF += folderXml(it.name, lineXml(it, 0, false), false); layers++; });
+      } else {
+        lineF = folderXml('道すじ', items.map(function (it) { return lineXml(it, 0, false); }).join(''), false);
+        layers++;
+      }
+    }
+    if (layerPins) { groupOrder.forEach(function (g) { pinF += folderXml(g, groupXml[g], false); layers++; }); }
+    else { pinF = folderXml('ピン', pins, false); layers++; }
+    xml = lineF + pinF;
+  }
+  return {
+    kml: '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>' +
+      esc(opts.title || 'ルート') + '</name>\n' + styles + xml + '</Document>\n</kml>\n',
+    layers: layers,
+    vertices: countV(),
+    simplified: simp
+  };
+}
+function buildKml(opts) { return buildKmlInfo(opts).kml; }
+
+
+// ---- 線の取り込み（KML・GPX）。通信は、しない。ファイルの文字だけを読む ----
+function xmlText(s) {
+  return String(s == null ? '' : s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim();
+}
+function pickDesc(block) {
+  var m = /<(?:\w+:)?(?:description|desc)>([\s\S]*?)<\/(?:\w+:)?(?:description|desc)>/.exec(block);
+  if (!m) return '';
+  var s = m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|tr)>/gi, '\n');
+  return xmlText(s).replace(/\n{3,}/g, '\n\n');
+}
+function pickName(block, fallback) {
+  var m = /<(?:\w+:)?name>([\s\S]*?)<\/(?:\w+:)?name>/.exec(block);
+  var n = m ? xmlText(m[1]) : '';
+  return n || fallback;
+}
+// 戻り値: { lines: [{name, coords: [[lon, lat, alt], ...]}], points: [{name, lon, lat}], hasAlt: 標高が1つでも入っているか }
+function parseTrackFile(text) {
+  var lines = [], points = [], hasAlt = false;
+  var isGpx = /<gpx[\s>]/i.test(text);
+  function addLine(name, coords, desc) {
+    if (coords.length >= 2) lines.push({ name: name, coords: coords, desc: desc || '' });
+  }
+  if (isGpx) {
+    var trkRe = /<trk[\s>][\s\S]*?<\/trk>/g, m;
+    while ((m = trkRe.exec(text))) {
+      var trk = m[0], tname = pickName(trk.replace(/<trkseg[\s\S]*?<\/trkseg>/g, ''), '記録');
+      var segRe = /<trkseg[\s>][\s\S]*?<\/trkseg>/g, sm, k = 0, segs = [];
+      while ((sm = segRe.exec(trk))) segs.push(sm[0]);
+      segs.forEach(function (sg) {
+        k++;
+        addLine(segs.length > 1 ? tname + '（' + k + '）' : tname, gpxPoints(sg, 'trkpt'));
+      });
+    }
+    var rteRe = /<rte[\s>][\s\S]*?<\/rte>/g;
+    while ((m = rteRe.exec(text))) addLine(pickName(m[0].replace(/<rtept[\s\S]*?<\/rtept>/g, ''), 'ルート'), gpxPoints(m[0], 'rtept'));
+    var wRe = /<wpt\s[^>]*>[\s\S]*?<\/wpt>|<wpt\s[^>]*\/>/g;
+    while ((m = wRe.exec(text))) {
+      var la = /lat\s*=\s*"([^"]+)"/.exec(m[0]), lo = /lon\s*=\s*"([^"]+)"/.exec(m[0]);
+      if (la && lo) points.push({ name: pickName(m[0], '地点'), lat: parseFloat(la[1]), lon: parseFloat(lo[1]), desc: pickDesc(m[0]) });
+    }
+  } else {
+    var pmRe = /<(?:\w+:)?Placemark[\s>][\s\S]*?<\/(?:\w+:)?Placemark>/g, pm, nth = 0;
+    while ((pm = pmRe.exec(text))) {
+      var blk = pm[0], pdesc = pickDesc(blk.replace(/<(?:\w+:)?(?:LineString|LinearRing|Point|Polygon)[\s\S]*?<\/(?:\w+:)?(?:LineString|LinearRing|Point|Polygon)>/g, '')), nm = pickName(blk.replace(/<(?:\w+:)?(?:LineString|LinearRing|Point|Polygon)[\s\S]*?<\/(?:\w+:)?(?:LineString|LinearRing|Point|Polygon)>/g, ''), '');
+      var cRe = /<(?:\w+:)?(LineString|LinearRing|Point)[\s>][\s\S]*?<(?:\w+:)?coordinates>([\s\S]*?)<\/(?:\w+:)?coordinates>/g, cm, geoms = [];
+      while ((cm = cRe.exec(blk))) geoms.push({ type: cm[1], coords: kmlCoords(cm[2]) });
+      var lineN = geoms.filter(function (g) { return g.type !== 'Point'; }).length, li = 0;
+      geoms.forEach(function (g) {
+        if (g.type === 'Point') { if (g.coords.length) points.push({ name: nm || '地点', lon: g.coords[0][0], lat: g.coords[0][1], desc: pdesc }); }
+        else { li++; nth++; addLine((nm || '線' + nth) + (lineN > 1 ? '（' + li + '）' : ''), g.coords, pdesc); }
+      });
+    }
+  }
+  lines.forEach(function (l) { l.coords.forEach(function (q) { if (q[2] && isFinite(q[2]) && q[2] !== 0) hasAlt = true; }); });
+  return { lines: lines, points: points, hasAlt: hasAlt, format: isGpx ? 'GPX' : 'KML' };
+}
+function kmlCoords(s) {
+  var out = [];
+  String(s).trim().split(/\s+/).forEach(function (t) {
+    var p = t.split(',');
+    if (p.length >= 2) {
+      var lon = parseFloat(p[0]), lat = parseFloat(p[1]), alt = p.length > 2 ? parseFloat(p[2]) : 0;
+      if (isFinite(lon) && isFinite(lat) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) out.push([lon, lat, isFinite(alt) ? alt : 0]);
+    }
+  });
+  return out;
+}
+function gpxPoints(block, tag) {
+  var out = [], re = new RegExp('<' + tag + '\\s[^>]*?(?:/>|>[\\s\\S]*?</' + tag + '>)', 'g'), m;
+  while ((m = re.exec(block))) {
+    var la = /lat\s*=\s*"([^"]+)"/.exec(m[0]), lo = /lon\s*=\s*"([^"]+)"/.exec(m[0]), el = /<ele>\s*([^<\s]+)\s*<\/ele>/.exec(m[0]);
+    if (!la || !lo) continue;
+    var lat = parseFloat(la[1]), lon = parseFloat(lo[1]), ele = el ? parseFloat(el[1]) : 0;
+    if (isFinite(lat) && isFinite(lon)) out.push([lon, lat, isFinite(ele) ? ele : 0]);
+  }
+  return out;
+}
+
+// 取り込んだ線から、KML を作る。opts: title, color, width, heightMode('ground'|'rel'|'data'), heightM, wall, wallTone, vertexLimit, withPins
+function buildImportKml(parsed, opts) {
+  var color = LINE_COLORS[opts.color] || LINE_COLORS.red;
+  var width = opts.width || 5;
+  var mode = opts.heightMode || 'ground';
+  var wall = !!opts.wall;
+  var wallA = ({ light: '66', normal: '99', dark: 'dd' })[opts.wallTone] || '99';
+  var heightM = Number(opts.heightM) || 0;
+  var warn = [];
+  if (mode === 'data' && !parsed.hasAlt) { warn.push('ファイルに標高が入っていないので、地面にはりつけました。'); mode = 'ground'; }
+  if (mode === 'rel' && !(heightM > 0)) mode = 'ground';
+  var items = parsed.lines.map(function (l, i) {
+    return { name: l.name, desc: l.desc || '取り込んだ線（' + parsed.format + '）', color: color, width: width, coords: l.coords, prec: 6, tess: true };
+  });
+  var vFrom = items.reduce(function (a, it) { return a + it.coords.length; }, 0), vLimit = opts.vertexLimit || 200000, simp = null;
+  if (vFrom > vLimit) {
+    var tol = 1, orig = items.map(function (it) { return it.coords; });
+    while (tol <= 1024) {
+      items.forEach(function (it, i) { var kept = simplifyCoords(orig[i], tol, []); it.coords = kept.map(function (k) { return orig[i][k]; }); });
+      if (items.reduce(function (a, it) { return a + it.coords.length; }, 0) <= vLimit) break;
+      tol *= 2;
+    }
+    simp = { from: vFrom, to: items.reduce(function (a, it) { return a + it.coords.length; }, 0), tol: tol };
+  }
+  var xml = items.map(function (it) {
+    if (mode === 'data') {
+      var last = null, alts = it.coords.map(function (q) { var a = (q[2] && isFinite(q[2])) ? q[2] : last; if (a != null) last = a; return a; });
+      var first = alts.filter(function (a) { return a != null; })[0] || 0;
+      alts = alts.map(function (a) { return a == null ? first : Math.round(a * 10) / 10; });
+      return lineXml(it, 0, wall, wallA, alts, 'absolute');
+    }
+    if (mode === 'rel') return lineXml(it, heightM, wall, wallA);
+    return lineXml(it, 0, false);
+  }).join('');
+  if (opts.withPins !== false) {
+    parsed.points.forEach(function (p) {
+      xml += '  <Placemark>\n    <name>' + esc(p.name) + '</name>\n' + (p.desc ? '    <description>' + esc(p.desc) + '</description>\n' : '') + '    <Point><coordinates>' + p.lon.toFixed(6) + ',' + p.lat.toFixed(6) + ',0</coordinates></Point>\n  </Placemark>\n';
+    });
+  }
+  return {
+    kml: '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>' + esc(opts.title || '取り込んだ線') + '</name>\n' + xml + '</Document>\n</kml>\n',
+    lines: items.length, points: parsed.points.length, vertices: items.reduce(function (a, it) { return a + it.coords.length; }, 0),
+    simplified: simp, warn: warn, mode: mode
+  };
+}
+
+
+// ---- GPX の線（コース）に、地点を置く ----
+// メモの中の「19.8km」のような距離（最初の1つ）。見つからなければ null
+function kmFromNote(note) {
+  var m = /(\d+(?:\.\d+)?)\s*km/i.exec(String(note || ''));
+  return m ? parseFloat(m[1]) : null;
+}
+// 線の頂点ごとの、スタートからの距離（m）
+function trackCum(coords) {
+  var cum = [0];
+  for (var i = 1; i < coords.length; i++) {
+    cum.push(cum[i - 1] + haversine({ lat: coords[i - 1][1], lon: coords[i - 1][0] }, { lat: coords[i][1], lon: coords[i][0] }));
+  }
+  return cum;
+}
+// スタートから m メートルの位置（線の上）。idx は、その位置の次の頂点の番号
+function pointAtDistance(coords, cum, m) {
+  var n = coords.length;
+  if (m <= 0) return { idx: 0, lat: coords[0][1], lon: coords[0][0] };
+  if (m >= cum[n - 1]) return { idx: n - 1, lat: coords[n - 1][1], lon: coords[n - 1][0] };
+  var lo = 0, hi = n - 1;
+  while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cum[mid] < m) lo = mid; else hi = mid; }
+  var seg = cum[hi] - cum[lo], f = seg > 0 ? (m - cum[lo]) / seg : 0;
+  return { idx: hi, lat: coords[lo][1] + (coords[hi][1] - coords[lo][1]) * f, lon: coords[lo][0] + (coords[hi][0] - coords[lo][0]) * f };
+}
+// from 番目より後ろで、(lat, lon) にいちばん近い頂点。dist は、その距離（m）
+function nearestForward(coords, from, lat, lon) {
+  var kx = Math.cos(lat * Math.PI / 180), best = from, bd = Infinity;
+  for (var q = from; q < coords.length; q++) {
+    var dx = (coords[q][0] - lon) * kx, dy = coords[q][1] - lat, d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = q; }
+  }
+  return { idx: best, dist: haversine({ lat: lat, lon: lon }, { lat: coords[best][1], lon: coords[best][0] }) };
+}
+
+// 往復の区間（近くに、逆向きの線がある所）かどうか。idx は、ピンの位置の頂点番号、lat・lon は、ピンの位置。heading は、進む向き（東・北の単位ベクトル）
+function trackHeading(coords, cum, idx, lat, lon) {
+  var kx = Math.cos(lat * Math.PI / 180), n = coords.length;
+  var a = Math.max(0, idx - 1), b = Math.min(n - 1, idx);
+  while (a > 0 && cum[idx] - cum[a] < 10) a--;
+  while (b < n - 1 && cum[b] - cum[Math.max(0, idx - 1)] < 10) b++;
+  var hx = (coords[b][0] - coords[a][0]) * kx, hy = coords[b][1] - coords[a][1], L = Math.sqrt(hx * hx + hy * hy);
+  return L > 0 ? { x: hx / L, y: hy / L } : null;
+}
+function isOutAndBack(coords, cum, idx, lat, lon, hd, radiusM) {
+  var kx = Math.cos(lat * Math.PI / 180), mx = 111320 * kx, my = 111320, here = cum[Math.min(idx, cum.length - 1)];
+  for (var j = 0; j < coords.length - 1; j++) {
+    if (Math.abs(cum[j] - here) < 150) continue;
+    var ax = (coords[j][0] - lon) * mx, ay = (coords[j][1] - lat) * my, bx = (coords[j + 1][0] - lon) * mx, by = (coords[j + 1][1] - lat) * my;
+    var dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    if (L2 < 1) continue;
+    var t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)), px = ax + dx * t, py = ay + dy * t;
+    if (px * px + py * py > radiusM * radiusM) continue;
+    var L = Math.sqrt(L2);
+    if ((dx / L) * hd.x + (dy / L) * hd.y < -0.3) return true;
+  }
+  return false;
+}
+// 往復の区間の線を、行きと帰りで、左右に分ける。coords と同じ数の頂点を返す（頂点の番号は、変わらない）。往復と判断した頂点を、進む向きの side（右=1／左=-1）へ、m メートルずらす。区間の外側では、約100m かけて、元の線にもどす
+function offsetTrack(coords, cum, off) {
+  var n = coords.length, flag = new Array(n), step = Math.max(1, Math.ceil(n / 3000)), i, j;
+  for (i = 0; i < n; i += step) {
+    var f = false;
+    if (i > 0 && i < n - 1) {
+      var hd = trackHeading(coords, cum, i, coords[i][1], coords[i][0]);
+      f = !!(hd && isOutAndBack(coords, cum, i, coords[i][1], coords[i][0], hd, 50));
+    }
+    for (j = i; j < Math.min(n, i + step); j++) flag[j] = f;
+  }
+  var RAMP = 100, out = new Array(n), cnt = 0;
+  var fac = new Array(n);
+  for (i = 0; i < n; i++) fac[i] = flag[i] ? 1 : 0;
+  for (i = 0; i < n; i++) {
+    if (fac[i] === 1) continue;
+    var best = 0;
+    for (j = i - 1; j >= 0 && cum[i] - cum[j] < RAMP; j--) if (flag[j]) { best = Math.max(best, 1 - (cum[i] - cum[j]) / RAMP); break; }
+    for (j = i + 1; j < n && cum[j] - cum[i] < RAMP; j++) if (flag[j]) { best = Math.max(best, 1 - (cum[j] - cum[i]) / RAMP); break; }
+    fac[i] = best;
+  }
+  for (i = 0; i < n; i++) {
+    var c0 = coords[i];
+    if (!fac[i]) { out[i] = c0; continue; }
+    var h = trackHeading(coords, cum, i, c0[1], c0[0]);
+    if (!h) { out[i] = c0; continue; }
+    var kk = Math.cos(c0[1] * Math.PI / 180), rx = h.y * off.side, ry = -h.x * off.side;
+    out[i] = [c0[0] + rx * off.m * fac[i] / (111320 * kk), c0[1] + ry * off.m * fac[i] / 111320].concat(c0.slice(2));
+    cnt++;
+  }
+  return { coords: out, count: cnt };
+}
+// 地点を、GPX の線の上に置く。pinMode: 'dist'（距離があれば距離で置く。ほかは座標のまま）／'snap'（距離がなくても、線のいちばん近い点に寄せる。☆は寄せない）／'coord'（座標のまま）
+// points は、通る順。距離で置く地点は、p.km（数字）を持つ。置いた位置は、p.lat・p.lon に入る。戻り値の route は、buildKmlInfo にそのまま渡せる
+function placeOnTrack(coords, points, pinMode, off) {
+  var cum = trackCum(coords), total = cum[cum.length - 1];
+  var moved = [], clamped = [], bounds = [], shifted = [], last = 0;
+  points.forEach(function (p) {
+    if (p.sight) return;
+    var idx;
+    if (p.km != null && (pinMode !== 'coord' || typeof p.lat !== 'number')) {
+      var m = p.km * 1000;
+      if (m > total + 50) clamped.push(p.name);
+      var pa = pointAtDistance(coords, cum, m);
+      idx = Math.max(pa.idx, last);
+      if (typeof p.lat === 'number' && typeof p.lon === 'number') {
+        var mv = haversine({ lat: p.lat, lon: p.lon }, { lat: pa.lat, lon: pa.lon });
+        if (mv > 500) moved.push({ name: p.name, m: mv });
+      }
+      p.lat = pa.lat; p.lon = pa.lon; p.label = 'コースの ' + p.km + 'km の位置（GPX）'; p.placed = 'dist';
+      if (off && off.side && off.m > 0 && idx > 0 && idx < coords.length - 1) {
+        var hd = trackHeading(coords, cum, idx, p.lat, p.lon);
+        if (hd && isOutAndBack(coords, cum, idx, p.lat, p.lon, hd, 50)) {
+          var rx = hd.y * off.side, ry = -hd.x * off.side, kk = Math.cos(p.lat * Math.PI / 180);
+          p.lat += ry * off.m / 111320; p.lon += rx * off.m / (111320 * kk);
+          p.label += '（往復の区間のため、' + (off.side > 0 ? '右' : '左') + 'へ' + off.m + 'm ずらしています）'; p.shifted = true; shifted.push(p.name);
+        }
+      }
+    } else {
+      var ni = nearestForward(coords, last, p.lat, p.lon);
+      idx = ni.idx;
+      if (pinMode === 'snap') {
+        if (ni.dist > 500) moved.push({ name: p.name, m: ni.dist });
+        p.lat = coords[ni.idx][1]; p.lon = coords[ni.idx][0]; p.label = 'コースの線に寄せた位置（GPX）'; p.placed = 'snap';
+      }
+    }
+    last = idx;
+    bounds.push(idx);
+  });
+  if (bounds.length >= 2) { bounds[0] = 0; bounds[bounds.length - 1] = coords.length - 1; }
+  for (var i = 1; i < bounds.length; i++) if (bounds[i] < bounds[i - 1]) bounds[i] = bounds[i - 1];
+  var legs = [];
+  for (var k = 0; k < bounds.length - 1; k++) legs.push({ distance: cum[bounds[k + 1]] - cum[bounds[k]], duration: 0 });
+  var lineCoords = coords, lineShifted = 0;
+  if (off && off.side && off.m > 0 && coords.length > 2) { var ot = offsetTrack(coords, cum, off); lineCoords = ot.coords; lineShifted = ot.count; }
+  return { route: { distance: total, duration: 0, legs: legs, bounds: bounds, failed: [], geometry: { coordinates: lineCoords }, gpx: true }, moved: moved, clamped: clamped, shifted: shifted, lineShifted: lineShifted, total: total };
+}
+
+// ---- GPX の書き出し ----
+// opts: { title, points, route, lineMode }。ピンは wpt、線は trk。☆も wpt に入れる。線は、道なり／GPX の線があればその線、なければ地点を直線でつなぐ（lineMode が none なら、線なし）
+function buildGpx(opts) {
+  var pts = opts.points || [], rp = pts.filter(function (p) { return !p.sight; });
+  var x = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="道すじメーカー by Hibaruzakura" xmlns="http://www.topografix.com/GPX/1/1">\n';
+  x += '  <metadata><name>' + esc(opts.title || 'ルート') + '</name></metadata>\n';
+  pts.forEach(function (p) {
+    x += '  <wpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lon.toFixed(6) + '"><name>' + esc(p.name) + '</name>' + (p.note ? '<desc>' + esc(p.note) + '</desc>' : '') + '</wpt>\n';
+  });
+  var line = null;
+  if (opts.lineMode === 'route' && opts.route && opts.route.geometry) line = opts.route.geometry.coordinates;
+  else if (opts.lineMode !== 'none' && rp.length >= 2) line = rp.map(function (p) { return [p.lon, p.lat]; });
+  if (line && line.length >= 2) {
+    x += '  <trk><name>' + esc(opts.title || 'ルート') + '</name><trkseg>\n';
+    line.forEach(function (q) { x += '    <trkpt lat="' + q[1].toFixed(6) + '" lon="' + q[0].toFixed(6) + '"/>\n'; });
+    x += '  </trkseg></trk>\n';
+  }
+  return x + '</gpx>\n';
+}
+
+// 座標チェックの判定。distM は、入力の座標と、OpenStreetMap で見つかった場所との距離（m）。null は、見つからなかったとき
+function coordVerdict(distM) {
+  if (distM == null || !isFinite(distM)) return { level: 'none', mark: '？', text: '見つからず（判定できません）' };
+  if (distM <= 1000) return { level: 'ok', mark: '○', text: '近い' };
+  if (distM <= 10000) return { level: 'warn', mark: '△', text: '少しずれています（要確認）' };
+  return { level: 'bad', mark: '×', text: '大きくずれています（要確認）' };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { autoGate: autoGate, isOutAndBack: isOutAndBack, buildGpx: buildGpx, kmFromNote: kmFromNote, trackCum: trackCum, pointAtDistance: pointAtDistance, nearestForward: nearestForward, placeOnTrack: placeOnTrack, coordVerdict: coordVerdict, parseTrackFile: parseTrackFile, buildImportKml: buildImportKml, buildKmlInfo: buildKmlInfo, kindsOf: kindsOf, autoKindStyle: autoKindStyle, resolveSegMode: resolveSegMode, esc: esc, haversine: haversine, fmtDist: fmtDist, fmtTime: fmtTime, parseLines: parseLines, gmapLinks: gmapLinks, buildKml: buildKml, segmentRanges: segmentRanges, snapIndexes: snapIndexes, straightTotal: straightTotal };
+}
+
+</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+var state = null;
+
+function setStatus(msg, cls) {
+  var el = $('status');
+  el.className = cls || '';
+  el.textContent = msg;
+}
+
+// 一定時間で打ち切る fetch
+async function fetchT(url, ms) {
+  // AbortSignal は、プレビュー環境によっては使えないため、時間切れは Promise.race で判定する
+  var timer;
+  var limit = new Promise(function (_, reject) {
+    timer = setTimeout(function () { var e = new Error('時間切れ'); e.name = 'AbortError'; reject(e); }, ms || 15000);
+  });
+  try { return await Promise.race([fetch(url), limit]); }
+  finally { clearTimeout(timer); }
+}
+
+function why(e) {
+  if (e && e.name === 'AbortError') return '時間切れ';
+  return (e && e.message) ? e.message : String(e);
+}
+
+async function geocodeNominatim(q, jp) {
+  var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ja' +
+    (jp ? '&countrycodes=jp' : '') + '&q=' + encodeURIComponent(q);
+  var res = await fetchT(url);
+  if (!res.ok) throw new Error('応答コード ' + res.status);
+  var j = await res.json();
+  if (!j.length) return null;
+  var best = j.find(function (x) { return x.category !== 'highway'; }) || j[0];
+  return { lat: parseFloat(best.lat), lon: parseFloat(best.lon), label: best.display_name, source: 'Nominatim' };
+}
+
+async function geocodePhoton(q, jp) {
+  var url = 'https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(q) + (jp ? '&bbox=122,20,154,46' : '');
+  var res = await fetchT(url);
+  if (!res.ok) throw new Error('応答コード ' + res.status);
+  var j = await res.json();
+  if (!j.features || !j.features.length) return null;
+  var f = j.features[0], pr = f.properties || {};
+  var label = [pr.name, pr.street, pr.district, pr.city, pr.state, pr.country].filter(Boolean).join('、');
+  return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: label, source: 'Photon' };
+}
+
+// 1つ目の検索サービスに接続できないときは、2つ目を試す。「見つからない」は、接続できた結果として、そのまま返す
+async function geocode(q, jp) {
+  var r = await geocode1(q, jp);
+  if (!r && jp) r = await geocode1(q, false);
+  return r;
+}
+
+async function geocode1(q, jp) {
+  var errs = [];
+  var svcs = [['Nominatim', geocodeNominatim], ['Photon', geocodePhoton]];
+  for (var i = 0; i < svcs.length; i++) {
+    try { var r = await svcs[i][1](q, jp); if (r) return r; if (i === svcs.length - 1) return null; }
+    catch (e) { errs.push(svcs[i][0] + '：' + why(e)); }
+  }
+  throw new Error('地名の検索サービスに接続できませんでした（' + errs.join('／') + '）');
+}
+
+async function osrmRoute(points, travel) {
+  var c = points.map(function (p) { return p.lon.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
+  var base = travel === 'walking' ? 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/' : 'https://router.project-osrm.org/route/v1/driving/';
+  var url = base + c + '?overview=full&geometries=geojson&steps=false';
+  var res;
+  try { res = await fetchT(url, 30000); }
+  catch (e) { throw new Error('ルート計算のサービスに接続できませんでした（' + why(e) + '）'); }
+  var j = await res.json();
+  if (j.code !== 'Ok') { var er = new Error('道なりのルートを作れませんでした（' + (j.code || res.status) + '）'); er.noRoute = true; throw er; }
+  return j.routes[0];
+}
+
+// 全体で取れなかったとき（道がつながらない区間があるとき）は、地点と地点のあいだを1区間ずつ計算する。取れた区間は、道なりのまま残す
+async function osrmRouteSmart(points, travel) {
+  try { return await osrmRoute(points, travel); }
+  catch (e) {
+    if (!e.noRoute || points.length < 3) throw e;
+    var coords = [], legs = [], bounds = [0], failed = [], dist = 0, dur = 0;
+    for (var m = 0; m < points.length - 1; m++) {
+      var a = points[m], b = points[m + 1], r = null;
+      try { r = await osrmRoute([a, b], travel); }
+      catch (e2) { if (!e2.noRoute) throw e2; }
+      if (r) {
+        var cs = r.geometry.coordinates;
+        for (var q = (coords.length ? 1 : 0); q < cs.length; q++) coords.push(cs[q]);
+        legs.push({ distance: r.distance, duration: r.duration }); dist += r.distance; dur += r.duration;
+      } else {
+        if (!coords.length) coords.push([a.lon, a.lat]);
+        coords.push([b.lon, b.lat]);
+        var hd = haversine(a, b);
+        legs.push({ distance: hd, duration: 0, straight: true }); dist += hd; failed.push(m);
+      }
+      bounds.push(coords.length - 1);
+    }
+    if (failed.length === points.length - 1) throw e;
+    return { distance: dist, duration: dur, legs: legs, bounds: bounds, failed: failed, geometry: { coordinates: coords } };
+  }
+}
+
+async function selfTest() {
+  var out = $('testout');
+  out.textContent = '調べています…';
+  var checks = [
+    ['地名の検索（Nominatim）', function () { return geocodeNominatim('東京駅', true); }],
+    ['地名の検索（Photon）', function () { return geocodePhoton('東京駅', true); }],
+    ['ルート計算・車（OSRM）', function () { return osrmRoute([{ lat: 35.681236, lon: 139.767125 }, { lat: 35.170694, lon: 136.881637 }], 'driving'); }],
+    ['ルート計算・歩き（OSRM）', function () { return osrmRoute([{ lat: 35.681236, lon: 139.767125 }, { lat: 35.676, lon: 139.75 }], 'walking'); }]
+  ];
+  var lines = [];
+  for (var i = 0; i < checks.length; i++) {
+    try { await checks[i][1](); lines.push('○ ' + checks[i][0] + '：つながりました'); }
+    catch (e) { lines.push('× ' + checks[i][0] + '：' + why(e)); }
+    out.textContent = lines.join('\n');
+  }
+  lines.push('');
+  lines.push('×が付いたものは、広告ブロックの拡張機能、VPN、会社のネットワークなどが、止めている可能性があります。いったん無効にして、試してください。');
+  out.textContent = lines.join('\n');
+}
+
+function download(name, text, mime) {
+  var b = new Blob([text], { type: mime || 'application/vnd.google-earth.kml+xml' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+function shortPlace(label) {
+  if (!label) return '';
+  var p = label.split(/[,、]/).map(function (s) { return s.trim(); }).filter(Boolean);
+  // 先頭（名称）と、市区町村・国あたりだけにする
+  var first = p[0] || '';
+  var tail = p.length > 2 ? p.slice(-2) : p.slice(1);
+  tail = tail.filter(function (s) { return !/^\d{3,}/.test(s) && s !== first; });
+  return [first].concat(tail.slice(-2)).join('、');
+}
+
+function buildTexts(s) {
+  var pts = s.points, rp = s.rpts || s.points, route = s.route, L = [], T = [], nn = 0, n2 = 0, n3 = 0;
+  L.push(s.title || 'ルート');
+  L.push('');
+  pts.forEach(function (p, i) {
+    L.push((p.sight ? '☆ ' : (++nn) + '. ') + p.name + '（' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '）' + (p.note ? ' ' + p.note : ''));
+  });
+  T.push(['#', '名前', '緯度', '経度', '注', '見つかった場所'].join('\t'));
+  pts.forEach(function (p, i) {
+    T.push([p.sight ? '☆' : ++n2, p.name, p.lat.toFixed(5), p.lon.toFixed(5), p.note || '', shortPlace(p.label)].join('\t'));
+  });
+  if (rp.length >= 2) {
+    L.push('');
+    T.push('');
+    T.push(['区間', '直線距離', '道のり', '時間（' + tmName(s.travel) + '）'].join('\t'));
+    for (var i = 0; i < rp.length - 1; i++) {
+      var st = haversine(rp[i], rp[i + 1]);
+      var leg = route && route.legs && route.legs[i];
+      L.push(rp[i].name + ' → ' + rp[i + 1].name + '：直線' + fmtDist(st) + (leg ? '、道のり' + fmtDist(leg.distance) + (leg.duration > 0 ? '、車で' + fmtDur(leg.duration) : '') : ''));
+      T.push([rp[i].name + ' → ' + rp[i + 1].name, fmtDist(st), leg ? fmtDist(leg.distance) : '', leg ? fmtDur(leg.duration) : ''].join('\t'));
+    }
+    if (rp.length > 2) {
+      L.push('合計：直線' + fmtDist(straightTotal(rp)) + (route ? '、道のり' + fmtDist(route.distance) + (route.duration > 0 ? '、車で' + fmtDur(route.duration) : '') : ''));
+      T.push(['合計', fmtDist(straightTotal(rp)), route ? fmtDist(route.distance) : '', route ? fmtDur(route.duration) : ''].join('\t'));
+    }
+  }
+  var M = ['**' + (s.title || 'ルート') + '**', '', '| # | 名前 | 緯度 | 経度 | 注 |', '| --- | --- | --- | --- | --- |'];
+  pts.forEach(function (p, i) {
+    M.push('| ' + (p.sight ? '☆' : ++n3) + ' | ' + p.name + ' | ' + p.lat.toFixed(5) + ' | ' + p.lon.toFixed(5) + ' | ' + (p.note || '') + ' |');
+  });
+  if (rp.length >= 2) {
+    M.push('');
+    M.push('| 区間 | 直線距離 | 道のり | 時間（' + tmName(s.travel) + '） |');
+    M.push('| --- | --- | --- | --- |');
+    for (var j = 0; j < rp.length - 1; j++) {
+      var lg = route && route.legs && route.legs[j];
+      M.push('| ' + rp[j].name + ' → ' + rp[j + 1].name + ' | ' + fmtDist(haversine(rp[j], rp[j + 1])) + ' | ' + (lg ? fmtDist(lg.distance) : '―') + ' | ' + (lg ? fmtDur(lg.duration) : '―') + ' |');
+    }
+    if (rp.length > 2) M.push('| 合計 | ' + fmtDist(straightTotal(rp)) + ' | ' + (route ? fmtDist(route.distance) : '―') + ' | ' + (route ? fmtDur(route.duration) : '―') + ' |');
+  }
+  return { text: L.join('\n'), tsv: T.join('\n'), md: M.join('\n') };
+}
+
+async function copyText(str, btn) {
+  var ok = false;
+  try { await navigator.clipboard.writeText(str); ok = true; } catch (e) {}
+  if (!ok) {
+    var ta = document.createElement('textarea');
+    ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  var old = btn.textContent;
+  btn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+  setTimeout(function () { btn.textContent = old; }, 2000);
+}
+
+var hmem = {};  // 高さの入力は、名前ごとに覚えておく（作成し直しても、残る）
+function render() {
+  var s = state, pts = s.points, rp = s.rpts || s.points, route = s.route;
+  var ph = !!s.perPoint;
+  var html = '<tr><th>#</th><th>名前</th><th>見つかった場所</th>' + (ph ? '<th>高さ（m）<br><span class="small">' + (s.perPoint === 'absolute' ? '海面から' : '地面から') + '</span></th>' : '') + '</tr>';
+  var cnt = 0;
+  pts.forEach(function (p, i) {
+    html += '<tr><td class="num">' + (p.sight ? '☆' : (++cnt)) + '</td><td>' + esc(p.name) + (p.note ? '<br><span class="small">注: ' + esc(p.note) + '</span>' : '') +
+      '</td><td><span class="small" title="' + esc(p.label || '') + '">' + esc(shortPlace(p.label)) + '<br>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) +
+      (p.source ? '（検索: ' + esc(p.source) + '）' : '') + '</span></td>' +
+      (ph ? (p.sight ? '<td></td>' : '<td><input type="number" class="hin" data-i="' + i + '" step="any" inputmode="decimal" value="' + (typeof p.h === 'number' ? p.h : '') + '" placeholder="空"></td>') : '') + '</tr>';
+  });
+  var t1 = html;
+  var legs = '';
+  if (rp.length >= 2) {
+    legs = '<tr><th>区間</th><th>直線距離</th><th>道のり</th><th>時間（' + tmName(s.travel) + '）</th></tr>';
+    for (var i = 0; i < rp.length - 1; i++) {
+      var st = haversine(rp[i], rp[i + 1]);
+      var leg = route && route.legs && route.legs[i];
+      legs += '<tr><td>' + esc(rp[i].name) + ' → ' + esc(rp[i + 1].name) + '</td><td class="num">' + fmtDist(st) +
+        '</td><td class="num">' + (leg ? fmtDist(leg.distance) : '―') + '</td><td class="num">' + (leg ? fmtDur(leg.duration) : '―') + '</td></tr>';
+    }
+    var tot = straightTotal(rp);
+    legs += '<tr><th>合計</th><th class="num">' + fmtDist(tot) + '</th><th class="num">' + (route ? fmtDist(route.distance) : '―') +
+      '</th><th class="num">' + (route ? fmtDur(route.duration) : '―') + '</th></tr>';
+  }
+  $('tbl').innerHTML = t1 + legs;
+  Array.prototype.forEach.call(document.querySelectorAll('#tbl .hin'), function (inp) {
+    inp.addEventListener('input', function () {
+      var p = pts[parseInt(inp.dataset.i, 10)], v = parseFloat(inp.value);
+      if (inp.value.trim() === '' || !isFinite(v)) { delete p.h; delete hmem[p.name]; } else { p.h = v; hmem[p.name] = v; }
+      savePoints();
+    });
+  });
+  $('summary').textContent = rp.length + '地点で作りました。' + (route ? (route.gpx ? 'GPX の線を使いました。' : '道なりの線を作りました。') : (s.mode === 'none' ? '' : '地点を直線でつなぎました。'));
+  var act = $('actions');
+  act.innerHTML = '';
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'dl';
+  b.textContent = 'KML をダウンロード';
+  function makeKml() {
+    return buildKml({
+      title: s.title, travel: s.travel, points: pts, route: route, lineMode: s.mode, lineColor: s.lineColor, lineWidth: s.lineWidth, segMode: s.segMode,
+      pinType: s.pinType, pinColor: s.pinColor, pinScale: s.pinScale, numberMode: s.numberMode,
+      labelMode: s.labelMode, labelScale: s.labelScale, labelColor: s.labelColor, addAddress: s.addAddress,
+      kindStyles: s.kindStyles, layerPins: s.layerPins, layerLines: s.layerLines, heights: s.heights, perPoint: s.perPoint, wall: s.wall, wallTone: s.wallTone,
+      failMode: s.failMode, kmStep: s.kmStep, addDist: s.addDist, nameKm: s.nameKm
+    });
+  }
+  var kmlName = (s.title || 'route').replace(/[\\\/:*?"<>|]/g, '_') + (route && route.gpx ? '_GPX版' : '') + '.kml';
+  b.onclick = function () { download(kmlName, makeKml()); };
+  act.appendChild(b);
+  var gb = document.createElement('button');
+  gb.type = 'button';
+  gb.className = 'dlo';
+  gb.textContent = 'GPX をダウンロード（ピンと線）';
+  gb.onclick = function () { download(kmlName.replace(/\.kml$/, '') + '.gpx', buildGpx({ title: s.title, points: pts, route: route, lineMode: s.mode }), 'application/gpx+xml'); };
+  act.appendChild(gb);
+  var mm = document.createElement('button');
+  mm.type = 'button';
+  mm.className = 'dl';
+  mm.textContent = '🗺️ KML をダウンロードして、マイマップを開く';
+  mm.onclick = function () {
+    download(kmlName, makeKml());
+    window.open('https://www.google.com/maps/d/', '_blank', 'noopener');
+    $('mmfile').textContent = kmlName;
+    $('mmhelp').hidden = false;
+  };
+  act.appendChild(mm);
+  var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  var links = rp.length >= 2 ? gmapLinks(rp, mobile, $('tm').value) : [];
+  var lh = '';
+  if (links.length) {
+    lh = '<p style="margin:12px 0 6px;font-weight:600">Google マップで開く（' + tmName() + 'のルート）</p><div class="row">';
+    links.forEach(function (l) {
+      lh += '<a class="btn" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(rp[l.from].name) + ' → ' + esc(rp[l.to].name) + '</a>';
+    });
+    lh += '</div>';
+    if (links.length > 1) lh += '<p class="hint">経由地の数に上限があるため、区間を分けています。</p>';
+  }
+  $('links').innerHTML = lh;
+  var tx = buildTexts(s);
+  $('outtext').value = tx.text;
+  $('cp-text').onclick = function () { $('outtext').value = tx.text; copyText(tx.text, this); };
+  $('cp-md').onclick = function () { $('outtext').value = tx.md; copyText(tx.md, this); };
+  $('cp-tsv').onclick = function () { $('outtext').value = tx.tsv; copyText(tx.tsv, this); };
+  $('result').hidden = false;
+}
+
+function tmName(t) { return (t || $('tm').value) === 'walking' ? '歩き' : '車'; }
+function qtext(it) {
+  return it.given ? it.lat.toFixed(6) + ',' + it.lon.toFixed(6) : it.query;
+}
+
+// 地名のまま Google マップで開くリンク（このページからの通信は、いりません）
+function dirUrl(list) {
+  var url = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(qtext(list[0])) +
+    '&destination=' + encodeURIComponent(qtext(list[list.length - 1])) + '&travelmode=' + $('tm').value;
+  var w = list.slice(1, -1).map(qtext).join('|');
+  if (w) url += '&waypoints=' + encodeURIComponent(w);
+  return url;
+}
+
+var quickFirst = null;
+function showQuick(items) {
+  quickFirst = null;
+  var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  var box = $('quick');
+  if (!items.length) { box.innerHTML = '<p class="hint err">先に、地点の一覧を入力してください。</p>'; return null; }
+  var ritems = items.filter(function (p) { return !p.sight; });
+  var urls = [];
+  var groups = [];
+  function add(g, label, sub, url) { urls.push(url); groups[g].rows.push({ label: label, sub: sub, k: urls.length - 1 }); }
+  if (ritems.length >= 2) {
+    groups.push({ title: '全体のルート（' + tmName() + '）', rows: [] });
+    var size = mobile ? 5 : 10, i = 0;
+    while (i < ritems.length - 1) {
+      var ch = ritems.slice(i, i + size);
+      var via = ch.slice(1, -1).map(function (p) { return p.name; });
+      add(0, ch[0].name + ' → ' + ch[ch.length - 1].name, via.length ? '経由: ' + via.join('、') : '', dirUrl(ch));
+      i += ch.length - 1;
+    }
+  }
+  if (ritems.length >= 3) {
+    groups.push({ title: '区間ごと', rows: [] });
+    for (var j = 0; j < ritems.length - 1; j++) {
+      add(groups.length - 1, (j + 1) + '. ' + ritems[j].name + ' → ' + ritems[j + 1].name, '', dirUrl([ritems[j], ritems[j + 1]]));
+    }
+  }
+  groups.push({ title: '地点ごと', rows: [] });
+  var pn = 0;
+  items.forEach(function (it, n) {
+    add(groups.length - 1, (it.sight ? '☆ ' : (++pn) + '. ') + it.name, it.note ? '注: ' + it.note : '', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(qtext(it)));
+  });
+  var h = '<div class="qbox"><p class="qhead">Google マップですぐ開く</p>';
+  groups.forEach(function (g) {
+    h += '<p class="qtitle">' + esc(g.title) + '</p>';
+    g.rows.forEach(function (r) {
+      h += '<div class="qrow"><div class="qlabel">' + esc(r.label) + (r.sub ? '<span class="small"> ' + esc(r.sub) + '</span>' : '') + '</div>' +
+        '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(urls[r.k]) + '">開く</a>' +
+        '<button type="button" class="sm" data-copy="' + r.k + '">URL をコピー</button></div>';
+    });
+  });
+  h += '<p class="hint">Google マップの仕様で、1つのリンクで指定できるのは、最大10地点（出発地＋経由地8＋目的地）までです。地点が多いときは、自動で、複数のリンクに分けます（スマートフォンのブラウザでは、5地点まで）。</p>';
+  h += '<p class="hint">「開く」で開かないときは、「URL をコピー」を押して、ブラウザのアドレス欄に貼ってください。入力した地名を、そのまま Google マップに渡すので、このページの検索を使わず、通信が止まっていても開けます。注（メモ）は、Google マップには渡りません。</p></div>';
+  box.innerHTML = h;
+  quickFirst = urls[0];
+  Array.prototype.forEach.call(box.querySelectorAll('button[data-copy]'), function (bt) {
+    bt.onclick = function () { copyText(urls[parseInt(bt.getAttribute('data-copy'), 10)], bt); };
+  });
+}
+
+var gpxTrack = null;
+function gpxSum(s) { $('gpxsum').textContent = 'コースの GPX ファイル' + (s ? '：' + s : '（マラソンなど。使うときだけ開く）'); }
+function gpxSync() { $('gpxbox').hidden = $('mode').value !== 'gpx'; }
+function gpxUse(on) { $('mode').value = on ? 'gpx' : 'route'; $('mode').dispatchEvent(new Event('change', { bubbles: true })); }
+$('gpxoff').onclick = function () { $('gpxfile').value = ''; gpxTrack = null; gpxSum(''); $('gpxinfo').textContent = 'GPX は、使いません（線の種類は、道なりの線に戻しました）。'; gpxUse(false); };
+$('mode').addEventListener('change', gpxSync);
+$('gpxfile').addEventListener('change', function () {
+  var f = this.files && this.files[0], info = $('gpxinfo');
+  gpxTrack = null; gpxSum('');
+  if (!f) return;
+  gpxUse(true);
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var tp = parseTrackFile(String(rd.result));
+      if (!tp.lines.length) { info.textContent = '線が見つかりませんでした（' + tp.format + '）。点だけのファイルは、使えません。'; return; }
+      var best = tp.lines.reduce(function (a, l) { return l.coords.length > a.coords.length ? l : a; }, tp.lines[0]);
+      if (best.coords.length < 2) { info.textContent = '線の頂点が足りません。'; return; }
+      gpxTrack = { coords: best.coords.map(function (c) { return [c[0], c[1]]; }), name: best.name };
+      var cm = trackCum(gpxTrack.coords), st = gpxTrack.coords[0];
+      gpxSum('読み込み済み（約' + (cm[cm.length - 1] / 1000).toFixed(2) + 'km）');
+      info.innerHTML = '';
+      info.appendChild(document.createTextNode(tp.format + ' を読みました。線「' + (best.name || '名前なし') + '」、長さ 約' + (cm[cm.length - 1] / 1000).toFixed(2) + 'km、頂点 ' + gpxTrack.coords.length.toLocaleString() + '個。' + (tp.lines.length > 1 ? '線が' + tp.lines.length + '本あるので、いちばん頂点の多い線を使います。' : '') + ' スタート地点: '));
+      var a = document.createElement('a');
+      a.href = 'https://www.google.com/maps?q=' + st[1].toFixed(6) + ',' + st[0].toFixed(6); a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'Google マップで確かめる'; info.appendChild(a);
+    } catch (e) { info.textContent = '読み込めませんでした：' + (e && e.message ? e.message : e); }
+  };
+  rd.onerror = function () { info.textContent = 'ファイルを読めませんでした。'; };
+  rd.readAsText(f);
+});
+
+function fmtDur(d) { return d > 0 ? fmtTime(d) : '―'; }
+
+async function run() {
+  var items = parseListG();
+  showQuick(items);
+  if (!items.length) { setStatus('地点を入力してください。', 'err'); return; }
+  var gpxOn = $('mode').value === 'gpx';
+  if (gpxOn && !gpxTrack) { setStatus('「取り込んだ GPX の線」を選んでいます。コースの GPX ファイルを、選んでください。', 'err'); return; }
+  items.forEach(function (it) { if (gpxOn && !it.sight) { var kk = kmFromNote(it.note); if (kk != null) it.km = kk; } });
+  var needSearch = items.filter(function (it) { return !it.given && it.km == null; }).length;
+  if (items.length > 150) { setStatus('地点が多すぎます（' + items.length + '行）。150行までにしてください。', 'err'); return; }
+  if (needSearch > 60) { setStatus('地名で探す地点が多すぎます（' + needSearch + '地点）。地名で探す地点は、60地点までにしてください。座標か、距離（GPX のとき）を書いた行は、数えません。', 'err'); return; }
+  var go = $('go');
+  go.disabled = true;
+  $('result').hidden = true;
+  try {
+    var points = [], problems = [], searched = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.given) { points.push({ name: it.name, lat: it.lat, lon: it.lon, label: '座標を直接指定', note: it.note, sight: it.sight, cut: it.cut, kind: it.kind, h: hmem[it.name], km: it.km }); continue; }
+      if (it.km != null) { points.push({ name: it.name, label: 'GPX', note: it.note, sight: it.sight, cut: it.cut, kind: it.kind, h: hmem[it.name], km: it.km }); continue; }
+      setStatus('地名を探しています（' + (i + 1) + '/' + items.length + '）…');
+      if (searched > 0) await sleep(1100);
+      searched++;
+      var g = await geocode(it.query, $('jp').checked);
+      if (!g) { problems.push('「' + it.query + '」が見つかりませんでした。'); points.push(null); continue; }
+      points.push({ name: it.name, lat: g.lat, lon: g.lon, label: g.label, note: it.note, source: g.source, sight: it.sight, cut: it.cut, kind: it.kind, h: hmem[it.name] });
+    }
+    var missing = problems.length;
+    points = points.filter(function (p) { return p; });
+    if (!points.length) {
+      setStatus(problems.join(' ') + ' 地名を詳しくするか、「名前, 緯度, 経度」の形で指定してください。', 'err');
+      return;
+    }
+    var rp0 = points.filter(function (p) { return !p.sight; });
+    var mode = $('mode').value, route = null, warn = '';
+    if (mode === 'gpx') {
+      if (rp0.length < 2) { setStatus('GPX の線を使うには、☆以外の地点が、2つ以上、必要です。', 'err'); return; }
+      var pr = placeOnTrack(gpxTrack.coords, points, $('pinpos').value, { side: $('pinoff').value === 'right' ? 1 : ($('pinoff').value === 'left' ? -1 : 0), m: parseInt($('pinoffm').value, 10) });
+      route = pr.route; mode = 'route';
+      var tkm = pr.total / 1000, maxKm = 0;
+      points.forEach(function (p) { if (!p.sight && p.km != null && p.km > maxKm) maxKm = p.km; });
+      warn = 'GPX の線の長さは、約' + tkm.toFixed(2) + 'km です。';
+      if (maxKm > 0 && Math.abs(maxKm * 1000 - pr.total) / (maxKm * 1000) > 0.01) warn += 'リストにある、いちばん長い距離（' + maxKm + 'km）と、1%以上ちがいます。コースの GPX が、別のコースかもしれません。';
+      if (pr.clamped.length) warn += '線より長い距離が書かれた地点は、線の終点に置きました（' + pr.clamped.slice(0, 5).join('、') + '）。';
+      if (pr.shifted.length) warn += '往復の区間と判断して、' + (pr.shifted.length) + '地点を、' + ($('pinoff').value === 'right' ? '右' : '左') + 'へ' + $('pinoffm').value + 'm ずらしました（' + pr.shifted.slice(0, 8).join('、') + (pr.shifted.length > 8 ? '…' : '') + '）。'; if (pr.lineShifted) warn += '線も、往復の区間は、行きと帰りで、' + $('pinoffm').value + 'm ずつ、左右に分けました。';
+      if (pr.moved.length) warn += '書かれていた座標から、500m 以上動かした地点が、' + pr.moved.length + '個あります（' + pr.moved.slice(0, 8).map(function (m) { return m.name + '（約' + (m.m / 1000).toFixed(1) + 'km 動かした）'; }).join('、') + (pr.moved.length > 8 ? '…' : '') + '）。';
+    }
+    if (mode === 'route' && !route && rp0.length >= 2) {
+      setStatus('道なりのルートを計算しています…');
+      try { route = await osrmRouteSmart(rp0, $('tm').value); if (route.failed && route.failed.length) warn = '道なりの経路が取れなかった区間が、' + route.failed.length + '個ありました（' + route.failed.map(function (m) { return rp0[m].name + ' → ' + rp0[m + 1].name; }).join('、') + '）。' + ($('fm').value === 'skip' ? 'その区間は、線を引いていません。' : 'その区間は、紫の直線でつないでいます。') + ' '; }
+      catch (e) { warn = (e && e.message ? e.message : '道なりの計算に失敗しました') + ' 代わりに、地点を直線でつなぎます。'; mode = 'straight'; }
+    }
+    state = {
+      travel: $('tm').value, points: points, rpts: rp0, segMode: $('seg').value, route: route, mode: mode, title: $('title').value.trim() || 'ルート',
+      lineColor: $('lc').value, lineWidth: parseInt($('lw').value, 10),
+      pinType: $('pt').value, pinColor: $('pc').value, pinScale: parseFloat($('ps').value), numberMode: $('nm').value,
+      labelMode: $('lm').value, labelScale: parseFloat($('ls').value), labelColor: $('lcol').value, addAddress: $('addr').checked,
+      kindStyles: readKindStyles(), layerPins: $('ly').value, layerLines: $('ll').value, heights: readHeights(), perPoint: $('ph').value, wall: $('wall').checked, wallTone: $('wt').value,
+      failMode: $('fm').value, kmStep: parseInt($('km').value, 10), addDist: $('adist').checked, nameKm: $('namekm').checked
+    };
+    render();
+    var msg = (missing ? '見つからなかった地点を除いて、作りました。' + problems.join(' ') + ' 地名を詳しくするか、「名前, 緯度, 経度」の形で指定すると、入れられます。 ' : '') + warn;
+    var li = buildKmlInfo({ points: points, route: route, lineMode: mode, segMode: state.segMode, layerPins: state.layerPins, layerLines: state.layerLines, heights: state.heights, perPoint: state.perPoint, wall: state.wall, wallTone: state.wallTone, kindStyles: state.kindStyles, travel: state.travel, failMode: state.failMode, kmStep: state.kmStep });
+    if (li.simplified) msg += ' 線の頂点が多すぎて（' + li.simplified.from.toLocaleString() + '個）、Google Earth が読み込めない大きさでした（上限は25万個）。そのため、線の頂点を間引いて、' + li.simplified.to.toLocaleString() + '個にしました。線は、元の道から、最大で約' + li.simplified.tol + 'm ずれることがあります。高さ（10m・20m・30m）を減らすと、間引きは少なくなります。';
+    if (li.layers > 10) msg += ' フォルダ（レイヤー）が' + li.layers + '個になりました。マイマップは、1つの地図に10レイヤーまでです。レイヤー分けか、高さを減らしてください。';
+    if (!gpxOn && gpxTrack) msg = '【注意】GPX ファイルを読み込んでいますが、「線の種類」が「取り込んだ GPX の線」ではないので、GPX は使っていません（道なりの線を作りました）。ピンも、距離では置いていません。「細かい設定」の「線」で、「線の種類」を選び直してください。 ' + msg;
+    setStatus(msg || '出来上がりました。', msg ? 'warn' : '');
+  } catch (e) {
+    setStatus(why(e) + ' 下の「通信テスト」で、どこが止まっているか確認できます。地名の代わりに「名前, 緯度, 経度」と書けば、地名の検索は使いません。', 'err');
+  } finally {
+    go.disabled = false;
+  }
+}
+
+// 設定の記憶（この端末・このブラウザの中だけ。使えない環境では、何もしません）
+var SAVE_IDS = ['autogate', 'pinoff', 'pinoffm', 'namekm', 'pinpos', 'fm', 'km', 'adist', 'ly', 'll', 'h10', 'h20', 'h30', 'ph', 'pre', 'wall', 'wt', 'tm', 'mode', 'lw', 'lc', 'pt', 'pc', 'ps', 'nm', 'lm', 'ls', 'lcol', 'addr', 'jp', 'title'];
+var SAVE_KEY = 'kmlRouteMaker.settings.v1';
+function saveSettings() {
+  try {
+    var o = {};
+    SAVE_IDS.forEach(function (id) { var e = $(id); o[id] = e.type === 'checkbox' ? e.checked : e.value; });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+// 入力した地点の一覧と、高さの数字の自動保存（この端末・このブラウザの中だけ。「クリア」で消える）
+var PTS_KEY = 'kmlRouteMaker.points.v1';
+function savePoints() {
+  try {
+    var v = $('pts').value;
+    if (v.trim() === '') { localStorage.removeItem(PTS_KEY); return; }
+    localStorage.setItem(PTS_KEY, JSON.stringify({ pts: v, hmem: hmem, at: Date.now() }));
+  } catch (e) {}
+}
+function loadPoints() {
+  try {
+    var o = JSON.parse(localStorage.getItem(PTS_KEY) || 'null');
+    if (!o || typeof o.pts !== 'string' || !o.pts.trim()) return false;
+    if ($('pts').value.trim() === '') $('pts').value = o.pts;
+    if (o.hmem && typeof o.hmem === 'object') hmem = o.hmem;
+    return true;
+  } catch (e) { return false; }
+}
+// おまかせ設定。選ぶと、下の細かい設定が、まとめて決まる（あとから、1つずつ直せる）
+var PRESET_BASE = { tm: 'driving', mode: 'route', seg: 'auto', ll: 'one', ly: 'one', km: '0', ph: '', h10: false, h20: false, h30: false, wall: false };
+var PRESETS = {
+  auto: { v: {}, hint: '初期状態に戻りました。車の道なりの線で、「◆」を付けた地点があれば、区間ごとに色が変わります。' },
+  walk: { v: { tm: 'walking', ll: 'seg', km: '1' }, hint: '歩きの道なりの線で、区間ごとに色とレイヤーを分けます。1kmごとに、距離の目印が入ります。5km・10kmごとにしたいときは、細かい設定の「距離ごとの目印」で変えてください。' },
+  trip: { v: { tm: 'driving', ly: 'kind' }, hint: '車の道なりの線です。【食事】【宿】などの種類ごとに、ピンのレイヤーを分けます。' },
+  mountain: { v: { mode: 'straight', ph: 'absolute', wall: true }, hint: '地点を直線でつなぎます。「作成する」のあと、表に標高を入れてください（海面からの高さ）。浮かせた線から地面まで、壁がつきます。' },
+  city3d: { v: { h30: true, wall: true }, hint: '地面の線に加えて、30m浮かせた線と壁を、別のレイヤーで足します。Google Earth の3D で、線が建物や街路樹に隠れるときに使います。' }
+};
+var presetApplying = false;
+function applyPreset(name) {
+  var p = PRESETS[name];
+  var hint = $('prehint');
+  if (!p) { hint.textContent = '細かい設定を、自分で変えた状態です。'; return; }
+  presetApplying = true;
+  var v = Object.assign({}, PRESET_BASE, p.v);
+  if ($('mode').value === 'gpx') delete v.mode;
+  Object.keys(v).forEach(function (id) {
+    var e = $(id);
+    if (!e) return;
+    if (e.type === 'checkbox') e.checked = !!v[id]; else e.value = v[id];
+  });
+  presetApplying = false;
+  gpxSync();
+  hint.textContent = p.hint;
+  saveSettings();
+}
+function loadSettings() {
+  try {
+    var o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!o) return;
+    SAVE_IDS.forEach(function (id) {
+      if (!(id in o)) return;
+      var e = $(id);
+      if (e.type === 'checkbox') e.checked = !!o[id];
+      else if (e.tagName !== 'SELECT' || Array.prototype.some.call(e.options, function (op) { return op.value === o[id]; })) e.value = o[id];
+    });
+  } catch (e) {}
+}
+function readHeights() { return [10, 20, 30].filter(function (h) { return $('h' + h).checked; }); }
+var KCOLORS = [['red', '赤'], ['blue', '青'], ['green', '緑'], ['yellow', '黄'], ['pink', 'ピンク'], ['purple', '紫'], ['ltblue', '水色'], ['white', '白']];
+var KSHAPES = [['drop', 'しずく形'], ['drop-circle', 'しずく形（丸）'], ['drop-square', 'しずく形（四角）'], ['drop-diamond', 'しずく形（ひし形）'], ['drop-stars', 'しずく形（星）'], ['pushpin', '画びょう'], ['circle', '丸'], ['square', '四角'], ['star', '星']];
+var kindSel = {};
+function opts(list, v) { return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
+function renderKinds() {
+  var ks = kindsOf(parseListG());
+  var box = $('kindbox');
+  if (!ks.length) { box.innerHTML = '<p class="hint">一覧に「【食事】」のような種類があると、ここに出ます。色と形は、自動で決まり、ここで変えられます。</p>'; return; }
+  var cur = readKindStyles(true);
+  box.innerHTML = '';
+  ks.forEach(function (k, i) {
+    var a = cur[k] || autoKindStyle(k, i);
+    var d = document.createElement('div');
+    d.className = 'row';
+    d.style.alignItems = 'center';
+    d.innerHTML = '<b style="min-width:5em"></b><select data-k="c">' + opts(KCOLORS, a.color) + '</select><select data-k="t">' + opts(KSHAPES, a.type) + '</select>';
+    d.firstChild.textContent = '【' + k + '】';
+    d.setAttribute('data-kind', k);
+    box.appendChild(d);
+  });
+}
+function readKindStyles(onlyUser) {
+  var o = {};
+  Array.prototype.forEach.call(document.querySelectorAll('#kindbox [data-kind]'), function (d) {
+    o[d.getAttribute('data-kind')] = { color: d.querySelector('[data-k=c]').value, type: d.querySelector('[data-k=t]').value };
+  });
+  return o;
+}
+$('pts').addEventListener('input', renderKinds);
+loadSettings();
+gpxSync();
+
+// 線の取り込み（KML・GPX）
+var impParsed = null, impName = '取り込んだ線';
+function impOpts() {
+  return { title: impName, color: $('impc').value, width: parseInt($('impw').value, 10), heightMode: $('imph').value, heightM: parseFloat($('imphm').value),
+    wall: $('impwall').checked, wallTone: $('impwt').value, withPins: $('imppins').checked };
+}
+function impSync() {
+  $('imphmbox').hidden = $('imph').value !== 'rel';
+  var wallOk = $('imph').value !== 'ground';
+  $('impwall').disabled = !wallOk; $('impwt').disabled = !wallOk;
+  if (impParsed && $('imph').value === 'data' && !impParsed.hasAlt) $('impmsg').textContent = 'このファイルには、標高が入っていません。「ファイルの標高を使う」を選ぶと、地面にはりつきます。';
+  else $('impmsg').textContent = '';
+}
+$('impfile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  impParsed = null; $('impgo').disabled = true; $('impmsg').textContent = '';
+  if (!f) { $('impinfo').textContent = ''; return; }
+  if (/\.kmz$/i.test(f.name)) { $('impinfo').textContent = 'KMZ は読めません。Google Earth かマイマップで、KML に書き出し直してください。'; return; }
+  impName = f.name.replace(/\.[^.]+$/, '');
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var p = parseTrackFile(String(rd.result));
+      if (!p.lines.length) { $('impinfo').textContent = '線が見つかりませんでした（' + p.format + '）。点だけのファイルは、取り込めません。'; return; }
+      impParsed = p;
+      var v = p.lines.reduce(function (a, l) { return a + l.coords.length; }, 0);
+      $('impinfo').textContent = p.format + ' を読みました。線 ' + p.lines.length + '本（' + p.lines.map(function (l) { return l.name; }).slice(0, 5).join('、') + (p.lines.length > 5 ? '…' : '') + '）、頂点 ' + v.toLocaleString() + '個、地点 ' + p.points.length + '個。標高：' + (p.hasAlt ? 'あり' : 'なし') + '。';
+      if (!p.hasAlt && $('imph').value === 'data') $('imph').value = 'rel';
+      $('impgo').disabled = false; impSync();
+    } catch (e) { $('impinfo').textContent = '読み込めませんでした：' + (e && e.message ? e.message : e); }
+  };
+  rd.onerror = function () { $('impinfo').textContent = 'ファイルを読めませんでした。'; };
+  rd.readAsText(f);
+});
+['imph', 'impc', 'impw', 'impwall', 'impwt', 'imphm', 'imppins'].forEach(function (id) { $(id).addEventListener('change', impSync); });
+$('impgo').addEventListener('click', function () {
+  if (!impParsed) return;
+  var r = buildImportKml(impParsed, impOpts());
+  var msg = r.warn.join(' ');
+  if (r.simplified) msg += ' 頂点が多すぎるため（' + r.simplified.from.toLocaleString() + '個）、' + r.simplified.to.toLocaleString() + '個に間引きました（最大で約' + r.simplified.tol + 'm ずれます）。';
+  $('impmsg').textContent = (msg + ' 線 ' + r.lines + '本、頂点 ' + r.vertices.toLocaleString() + '個の KML を作りました。').trim();
+  download(impName + '_高さ付き.kml', r.kml);
+});
+// クリアで、取り込んだファイルも、空にする
+function impReset() {
+  $('impfile').value = '';
+  impParsed = null; impName = '取り込んだ線';
+  $('impinfo').textContent = ''; $('impmsg').textContent = '';
+  $('impgo').disabled = true;
+  impSync();
+}
+impSync();
+$('pre').addEventListener('change', function () { applyPreset($('pre').value); });
+function markCustom(ev) {
+  if (presetApplying || !ev.target || ev.target.id === 'pre') return;
+  if ($('pre').value !== 'custom') { $('pre').value = 'custom'; $('prehint').textContent = '細かい設定を、自分で変えた状態です。'; saveSettings(); }
+}
+$('setbox').addEventListener('change', markCustom);
+$('tm').addEventListener('change', markCustom);
+$('prehint').textContent = ($('pre').value === 'custom') ? '細かい設定を、自分で変えた状態です。' : ((PRESETS[$('pre').value] || PRESETS.auto).hint);
+var restored = loadPoints();
+renderKinds();
+if (restored) { var rn = document.createElement('p'); rn.className = 'hint'; rn.id = 'restorenote'; rn.textContent = '前回入力した一覧を、このブラウザから、復元しました。消したいときは、「クリア」を押してください。'; $('pts').parentNode.insertBefore(rn, $('pts').nextSibling); }
+var ptsTimer = null;
+$('pts').addEventListener('input', function () { clearTimeout(ptsTimer); ptsTimer = setTimeout(savePoints, 400); });
+SAVE_IDS.forEach(function (id) { $(id).addEventListener('change', saveSettings); });
+$('title').addEventListener('input', saveSettings);
+
+window.addEventListener('error', function (ev) {
+  var s = document.getElementById('status');
+  if (s) { s.className = 'err'; s.textContent = '画面のエラー: ' + (ev.message || '不明'); }
+});
+$('go').onclick = run;
+$('gmq').onclick = function () {
+  showQuick(parseListG());
+  if (quickFirst) window.open(quickFirst, '_blank', 'noopener');
+  try { $('quick').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { $('quick').scrollIntoView(); }
+};
+
+// 座標チェック: 入力の座標と、OpenStreetMap で地名を探した結果を、見比べる（座標つきの行だけ）
+async function findNear(name, lat, lon, jp) {
+  var d = 0.5;
+  var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ja' +
+    '&viewbox=' + (lon - d) + ',' + (lat + d) + ',' + (lon + d) + ',' + (lat - d) +
+    (jp ? '&countrycodes=jp' : '') + '&q=' + encodeURIComponent(name);
+  var cands = [];
+  try {
+    var res = await fetchT(url);
+    if (res.ok) { var j = await res.json(); j.forEach(function (x) { cands.push({ lat: parseFloat(x.lat), lon: parseFloat(x.lon), label: x.display_name, source: 'Nominatim' }); }); }
+    else throw new Error('応答コード ' + res.status);
+  } catch (e1) {
+    try {
+      var r2 = await fetchT('https://photon.komoot.io/api/?limit=5&lat=' + lat + '&lon=' + lon + '&q=' + encodeURIComponent(name));
+      if (r2.ok) {
+        var j2 = await r2.json();
+        (j2.features || []).forEach(function (f) {
+          var pr = f.properties || {};
+          cands.push({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: [pr.name, pr.street, pr.city, pr.state, pr.country].filter(Boolean).join('、'), source: 'Photon' });
+        });
+      } else throw new Error('応答コード ' + r2.status);
+    } catch (e2) { throw new Error('地名の検索サービスに接続できませんでした（' + why(e1) + '／' + why(e2) + '）'); }
+  }
+  var best = null;
+  cands.forEach(function (c) { c.dist = haversine({ lat: lat, lon: lon }, c); if (!best || c.dist < best.dist) best = c; });
+  return best;
+}
+
+$('chk').onclick = async function () {
+  var items = parseListG().filter(function (p) { return p.given; });
+  var box = $('chkres');
+  var all = parseListG().length;
+  if (!all) { box.innerHTML = '<div class="chkbox"><p class="hint err">先に、地点の一覧を入力してください。</p></div>'; return; }
+  if (!items.length) { box.innerHTML = '<div class="chkbox"><p class="hint">緯度と経度が書いてある行が、ありません。チェックできるのは、座標つきの行だけです。</p></div>'; return; }
+  var btn = $('chk');
+  btn.disabled = true;
+  var rows = [], fail = '';
+  try {
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      box.innerHTML = '<div class="chkbox"><p class="hint">調べています（' + (i + 1) + '/' + items.length + '）…</p></div>';
+      if (i > 0) await sleep(1100);
+      var inJp = it.lat >= 20 && it.lat <= 46 && it.lon >= 122 && it.lon <= 154;
+      var f = null;
+      try { f = await findNear(it.name, it.lat, it.lon, $('jp').checked && inJp); }
+      catch (e) { fail = why(e); break; }
+      rows.push({ it: it, f: f, v: coordVerdict(f ? f.dist : null) });
+    }
+  } finally { btn.disabled = false; }
+  var h = '<div class="chkbox"><p class="qhead">座標のチェック</p>';
+  h += '<p class="hint">入力した座標と、OpenStreetMap で地名を探した結果を、見比べました。印が付いても、間違いとは限りません。OpenStreetMap に、その場所が載っていないことや、名前の書き方が違うことがあります。地図で、実際に確かめてください。座標つきの ' + items.length + ' 行が、対象です（地名だけの行は、探した座標を、そのまま使うので、対象外です）。</p>';
+  rows.forEach(function (r) {
+    var g = 'https://www.google.com/maps/search/?api=1&query=';
+    h += '<div class="chkrow chk-' + r.v.level + '"><div class="chkmark">' + r.v.mark + '</div><div><b>' + esc(r.it.name) + '</b>　' + esc(r.v.text) +
+      (r.f ? '（入力の座標との差 約' + fmtDist(r.f.dist) + '）' : '') + '<br>' +
+      '<a target="_blank" rel="noopener" href="' + esc(g + r.it.lat.toFixed(6) + ',' + r.it.lon.toFixed(6)) + '">入力の座標を、Google マップで見る</a>' +
+      (r.f ? '<a target="_blank" rel="noopener" href="' + esc(g + r.f.lat.toFixed(6) + ',' + r.f.lon.toFixed(6)) + '">見つかった場所を、Google マップで見る</a><br><span class="small">' + esc(r.f.label) + '（' + r.f.source + '）</span>' : '') +
+      '</div></div>';
+  });
+  if (fail) h += '<p class="hint err">途中で止まりました：' + esc(fail) + '</p>';
+  h += '<p class="small">地名の検索は、OpenStreetMap のデータを使っています。© OpenStreetMap contributors。同じ名前の場所が複数あるときは、入力の座標に、いちばん近い候補と比べています。</p></div>';
+  box.innerHTML = h;
+  try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e3) { box.scrollIntoView(); }
+};
+$('tm').onchange = function () { if ($('quick').innerHTML) showQuick(parseListG()); };
+$('clr').onclick = function () {
+  $('pts').value = '';
+  $('quick').innerHTML = '';
+  $('chkres').innerHTML = '';
+  $('status').textContent = '';
+  $('status').className = '';
+  $('result').hidden = true;
+  state = null;
+  hmem = {};
+  savePoints();
+  var rn0 = $('restorenote'); if (rn0) rn0.remove();
+  impReset();
+  $('pts').focus();
+};
+$('test').onclick = selfTest;
+function parseListG() { var r = parseLines($('pts').value); if ($('autogate').checked) autoGate(r); return r; }
+var AI_PROMPT = [
+ 'あなたは、旅やルートの下調べを手伝うアシスタントです。下の【テーマ】について、通る順に並べた地点の一覧を、次の形式で作ってください。',
+ '',
+ '【形式】',
+ '・1行に1地点。通る順に並べる。最終的な一覧は、150行以内にする。',
+ '・書き方は「名前, 緯度, 経度 | メモ」。',
+ '・緯度と経度は、Google マップで使える10進数（小数点以下5〜6桁）で、半角で書く。緯度が先、経度があと。実際に調べて、見つかった地点だけに書く。見つからないときに、数字を推測で作らない（道路から外れたり、海の中になったりする原因になる）。',
+ '・距離がわかっている地点（給水所、関門、距離表示など）は、メモの先頭に、半角で「19.8km地点」「第4収容関門 19.8km」のように、スタートからの距離を書く。座標が確かでないときは、座標を書かず、「名前 | 19.8km地点」だけでよい。',
+ '・調べてもわからない地点は、「名前, 住所 | メモ」と書く。住所は、わかる範囲で詳しく（市区町村、番地まで）書く。',
+ '・山奥、砂漠、海の上など、地名や住所がない場所は、調べて、緯度と経度で書く。',
+ '・見どころで、ルートの途中に立ち寄らない地点は、行頭に「☆」を付ける。',
+ '・「◆」は、【テーマ】に「区間ごとに色分けしたい」などと書かれているときだけ付ける。書かれていないときは、「◆」を1つも付けない（最初の地点にも付けない）。コースを、勝手に区間に分けない。',
+ '・「◆」を付けるときは、区間の始まりの地点の行頭に付ける（最初の地点にも付ける。最後の地点には付けない）。',
+ '・食事、宿、駅など、種類を分けたい地点は、行頭に「【食事】」「【宿】」のように、種類を付ける。マラソンのときは、給水所は「【給水所】」、救護所は「【救護所】」にする（「【食事】」にしない）。「◆」「☆」と一緒に使うときは、「◆【宿】名前, …」の順にする。',
+ '・地点の名前には、「,」「、」「|」を使わない。',
+ '・メモは、ピンをクリックしたときに出る解説として書く。1〜2文（60字前後）で、何の場所か、時代や特徴、見どころの理由を書く。区間に分けるときだけ、区間の番号を、文の最初に短く添える。メモの中には、「|」を使わない。',
+ '・見出しや説明、「#」などの記号は付けず、一覧だけをコードブロックで出す。',
+ '',
+ '【例】',
+ 'エッフェル塔, 48.858370, 2.294481 | スタート。1889年のパリ万国博覧会に合わせて建てられた鉄塔。',
+ '☆自由の炎, 48.864169, 2.301175 | 見どころ。ニューヨークの自由の女神がかかげる、たいまつの複製。',
+ '【食事】カフェ・ド・フロール, 48.854000, 2.333300 | 昼食。サン・ジェルマン・デ・プレにある、歴史ある老舗カフェ。',
+ 'パリ市庁舎, 48.856578, 2.352222 | ゴール。パリ市の行政の中心で、現在の建物は19世紀後半に再建された。',
+ '',
+ '【テーマ】'
+].join('\n');
+var AI_THEME0 = '（ここに、行きたい場所やルートを、地名で書く。区間ごとに色分けしたいときは、「区間ごとに色分けしたい」と書く）';
+function aiFull() { var th = $('aitheme').value.trim(); return AI_PROMPT + '\n' + (th || AI_THEME0); }
+function aiShow() { $('aiptxt').value = aiFull(); }
+aiShow();
+$('aitheme').addEventListener('input', aiShow);
+$('aipcopy').onclick = function () { copyText(aiFull(), $('aipcopy')); };
+$('sample').onclick = function () { $('pts').value = '◆ 東京駅 | 出発\n◆【食事】名古屋駅 | 昼食\n☆ 名古屋城 | 見どころ\n【宿】京都駅 | 到着'; renderKinds(); savePoints(); };
+</script>
+</body>
+</html>
